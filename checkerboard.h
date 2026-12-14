@@ -1,0 +1,33 @@
+#ifndef CHECKERBOARD_H
+#define CHECKERBOARD_H
+
+class Checkerboard {
+  private:
+    uint8_t x = 0;
+    uint8_t y = 14;
+  public:
+    void update() {
+
+    }
+
+    void draw() {
+      bool isLightTile = false;
+
+      // Draw tiles
+      for (uint8_t boardX = 1+x; boardX < x+113; boardX += 14) {
+        for (uint8_t boardY = 1+y; boardY < y+113; boardY += 14) {
+          Gfx.fillRect(boardX, boardY, 14, 14, 1 + isLightTile);
+          isLightTile = !isLightTile;
+        }
+        isLightTile = !isLightTile;
+      }
+      
+      // Draw borders
+      Gfx.drawFastVLine(x, y, 114, 4);
+      Gfx.drawFastVLine(x+113, y, 114, 4);
+      Gfx.drawFastHLine(x+1, y, 112, 4);
+      Gfx.drawFastHLine(x+1, y+113, 112, 4);
+    }
+};
+
+#endif
