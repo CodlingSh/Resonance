@@ -1,10 +1,12 @@
 #ifndef CHECKERBOARD_H
 #define CHECKERBOARD_H
 
+
 class Checkerboard {
   private:
     uint8_t x = 0;
     uint8_t y = 14;
+    Crystal* board[8][8] = {nullptr};
   public:
     void update() {
 
@@ -23,10 +25,10 @@ class Checkerboard {
       }
       
       // Draw borders
-      Gfx.drawFastVLine(x, y, 114, 4);
-      Gfx.drawFastVLine(x+113, y, 114, 4);
-      Gfx.drawFastHLine(x+1, y, 112, 4);
-      Gfx.drawFastHLine(x+1, y+113, 112, 4);
+      // Gfx.drawFastVLine(x, y, 114, 4);
+      // Gfx.drawFastVLine(x+113, y, 114, 4);
+      // Gfx.drawFastHLine(x+1, y, 112, 4);
+      // Gfx.drawFastHLine(x+1, y+113, 112, 4);
     }
 };
 
