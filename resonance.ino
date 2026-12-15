@@ -5,10 +5,6 @@
 */
 
 #include "globals.h"
-#include "sprites.h"
-#include "checkerboard.h"
-
-Checkerboard checkerboard;
 
 static const uint16_t palette[16] = {
     0x112, // 0  - HUD / Transparent
@@ -29,6 +25,8 @@ static const uint16_t palette[16] = {
     0xB8E  // 15 - Purple powered
 };
 
+uint8_t gameState = 0;
+
 void setup() {
   chgame.boot();
   Gfx.begin(GFX_DIV2, GFX_12BPP);
@@ -36,6 +34,16 @@ void setup() {
   chgame.setFrameRate(60);
   Gfx.clear(0);
   Gfx.display();
+  
+
+  // Testing crystal rendering
+  for (uint8_t i = 0; i < 5; i++) {
+    crystals[i].setShape((Shape)random(1, 6));
+    crystals[i].setActive(true);
+    crystals[i].setFalling(true);
+    crystals[i].setX(random(1, 100));
+    crystals[i].setY(0);
+  }
 }
 
 void loop() {
@@ -45,13 +53,32 @@ void loop() {
 
   Gfx.wait();
   chgame.pollButtons();
-  Gfx.clear(0);
-  checkerboard.draw();
-  Gfx.displayAsync();
+  
+  
+  switch(gameState) {
 
-  Gfx.drawSprite4(SQUARE, 10, 10, 0);
-  Gfx.drawSprite4(TRIANGLE, 25, 25, 0);
-  Gfx.drawSprite4(CIRCLE, 40, 40, 0);
-  Gfx.drawSprite4(DIAMOND, 55, 55, 0);
-  Gfx.drawSprite4(RHOMBUS, 70, 70, 0);
+    case 0: // Title screen
+      Gfx.clear(2);
+      text35x2(29, 57, "RESONANCE", 5);
+      text35(10, 120, "THIS IS A TEST TITLE SCREEN", 4);
+
+      if (chgame.pressed(A_BUTTON) || chgame.pressed(B_BUTTON)) {
+        randomSeed(micros());
+        gameState = 1;
+      }
+      break;
+
+    case 1: // main game
+      Gfx.clear(0);
+      checkerboard.draw();
+
+      for (uint8_t i = 0; i < 5; i++) {
+        crystals[i].draw();
+        crystals[i].update();
+      }
+      break;
+
+  }
+
+  Gfx.displayAsync();
 }
