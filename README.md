@@ -11,10 +11,12 @@ My entry for the CHgame Crystal Jam
 - [x] Create the 16-colour palette
 - [x] Create five temporary crystal sprites
 - [x] Draw the empty checkerboard playfield
-- [ ] Render a predefined arrangement of crystals
+- [x] Render a predefined arrangement of crystals
+- [ ] Create a title screen
+- [ ] Set RNG when player presses a button
 
 ## Phase 2 — Falling-block engine
-- [ ] Create the 7×8 board array
+- [x] Create the 8×8 board array
 - [ ] Implement random two-crystal pieces
 - [ ] Spawn pieces in the centre column
 - [ ] Implement left and right movement
