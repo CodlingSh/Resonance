@@ -12,15 +12,15 @@ My entry for the CHgame Crystal Jam
 - [x] Create five temporary crystal sprites
 - [x] Draw the empty checkerboard playfield
 - [x] Render a predefined arrangement of crystals
-- [ ] Create a title screen
-- [ ] Set RNG when player presses a button
+- [x] Create a temporary title screen
+- [x] Set RNG when player presses a button
 
 ## Phase 2 — Falling-block engine
 - [x] Create the 8×8 board array
-- [ ] Implement random two-crystal pieces
-- [ ] Spawn pieces in the centre column
-- [ ] Implement left and right movement
-- [ ] Implement rotation
+- [X] Implement random two-crystal pieces
+- [X] Spawn pieces in the centre column
+- [X] Implement left and right movement
+- [X] Implement rotation
 - [ ] Implement automatic falling
 - [ ] Implement soft drop
 - [ ] Implement collision detection
