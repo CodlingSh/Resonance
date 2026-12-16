@@ -1,6 +1,7 @@
 #ifndef CHECKERBOARD_H
 #define CHECKERBOARD_H
 
+#include "crystal.h"
 
 class Checkerboard {
   private:
@@ -25,10 +26,10 @@ class Checkerboard {
       }
       
       // Draw borders
-      // Gfx.drawFastVLine(x, y, 114, 4);
-      // Gfx.drawFastVLine(x+113, y, 114, 4);
-      // Gfx.drawFastHLine(x+1, y, 112, 4);
-      // Gfx.drawFastHLine(x+1, y+113, 112, 4);
+      Gfx.drawFastVLine(x, y, 114, 4);
+      Gfx.drawFastVLine(x+113, y, 114, 4);
+      Gfx.drawFastHLine(x+1, y, 112, 4);
+      Gfx.drawFastHLine(x+1, y+113, 112, 4);
     }
 };
 
