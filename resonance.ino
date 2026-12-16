@@ -6,6 +6,15 @@
 
 #include "globals.h"
 
+// FOR CPU MONITORING
+uint32_t frameStart = 0;
+uint32_t frameTime = 0;
+
+uint16_t cpuLoad = 0;
+uint16_t cpuMax = 0;
+
+constexpr uint32_t FRAME_BUDGET = 1000000 / 60;
+
 static const uint16_t palette[16] = {
     0x112, // 0  - HUD / Transparent
     0x223, // 1  - Checkerboard dark
@@ -34,16 +43,6 @@ void setup() {
   chgame.setFrameRate(60);
   Gfx.clear(0);
   Gfx.display();
-  
-
-  // Testing crystal rendering
-  for (uint8_t i = 0; i < 5; i++) {
-    crystals[i].setShape((Shape)random(1, 6));
-    crystals[i].setActive(true);
-    crystals[i].setFalling(true);
-    crystals[i].setX(random(1, 100));
-    crystals[i].setY(0);
-  }
 }
 
 void loop() {
@@ -52,6 +51,7 @@ void loop() {
   }
 
   Gfx.wait();
+  frameStart = micros();
   chgame.pollButtons();
   
   
@@ -64,6 +64,7 @@ void loop() {
 
       if (chgame.pressed(A_BUTTON) || chgame.pressed(B_BUTTON)) {
         randomSeed(micros());
+        initGame();
         gameState = 1;
       }
       break;
@@ -71,14 +72,52 @@ void loop() {
     case 1: // main game
       Gfx.clear(0);
       checkerboard.draw();
+      cursor.update();
+      monitorCPU();
 
-      for (uint8_t i = 0; i < 5; i++) {
-        crystals[i].draw();
-        crystals[i].update();
+      for (uint8_t i = 0; i < 64; i++) {
+        if (crystals[i].isActive()) {
+          crystals[i].draw();
+          crystals[i].update();
+        }
       }
+
+      cursor.draw();
+      
       break;
 
   }
 
   Gfx.displayAsync();
+}
+
+void initGame() {
+  // Testing crystal rendering
+  // for (uint8_t i = 0; i < 5; i++) {
+  //   crystals[i].setShape((Shape)random(1, 6));
+  //   crystals[i].setActive(true);
+  //   crystals[i].setFalling(true);
+  //   crystals[i].setX(random(1, 100));
+  //   crystals[i].setY(0);
+  // }
+}
+
+void monitorCPU() {
+  frameTime = micros() - frameStart;
+  cpuLoad = (frameTime * 100UL) / FRAME_BUDGET;
+
+  if (cpuLoad > cpuMax) {
+    cpuMax = cpuLoad;
+  }
+
+  char buffer[32];
+
+  char* p = fmtStr(buffer, "CPU: ");
+  p = fmtInt(p, cpuLoad);
+  p = fmtStr(p, "% MAX: ");
+  p = fmtInt(p, cpuMax);
+  fmtStr(p, "%");
+
+  Gfx.fillRect(0, 0, 128, 7, 0);
+  text35(0, 0, buffer, 5);
 }
