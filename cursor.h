@@ -2,8 +2,10 @@
 #define CURSOR_H
 
 #include "crystal.h"
+#include "checkerboard.h"
 
-extern Crystal crystals[64];
+extern Checkerboard checkerboard;
+extern Crystal crystals[70];
 
 class Cursor {
     private:
@@ -15,6 +17,8 @@ class Cursor {
       Crystal* nextCrystal2;
       uint8_t startDelay = 15;
       uint8_t swapDelay = 0;
+      uint8_t fallDelay = 5;
+      uint8_t fallDistance = 1;
       bool swapping = false;
       bool active = false;
     public:
@@ -42,6 +46,11 @@ class Cursor {
         }
       }
 
+      void dropCrystals() {
+        crystal1 = nullptr;
+        crystal2 = nullptr;
+      }
+
       void swapCrystals() {
         Crystal* tempCrystal = nullptr;
 
@@ -57,7 +66,7 @@ class Cursor {
       }
 
       Crystal* selectCrystal() {
-        for (uint8_t i = 0; i < 64; i++) {
+        for (uint8_t i = 0; i < 70; i++) {
           if (!crystals[i].isActive()) {
             crystals[i].setActive(true);
             crystals[i].setShape((Shape)random(1, 6));
@@ -85,14 +94,31 @@ class Cursor {
             y -= 14;
           }
         }
-        else if (chgame.repeat(DOWN_BUTTON, 12, 3)) {
-          if (y < 111) {
-            y += 14;
-          }
+        else if (chgame.repeat(DOWN_BUTTON, 1, 1)) {
+          y++;
         }
 
         if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
           swapCrystals();
+        }
+
+        fallDelay--;
+        if (fallDelay <= 0) {
+          y++;
+          fallDelay = 10;
+        }
+      }
+
+      void checkBottom() {
+        uint8_t col = (x - 1) / 14;
+        uint8_t row = (y - 15) / 14;
+
+        // Check bottom of the board
+        if (y + 14 >= 127 && !swapping) {
+          checkerboard.placeCrystal(crystal1, col, row);
+          checkerboard.placeCrystal(crystal2, col+1, row);
+          dropCrystals();
+          y = 15;
         }
       }
 
@@ -118,15 +144,18 @@ class Cursor {
         crystal2->setY(y);
 
         if (swapping) {
+          swapDelay -= 2;
+          
           crystal1->setX(crystal1->getX() + swapDelay);
           crystal2->setX(crystal2->getX() - swapDelay);
 
-          swapDelay -= 2;
 
           if (swapDelay == 0) {
             swapping = false;
           }
         }
+
+        checkBottom();
       }
 
       void draw() {
