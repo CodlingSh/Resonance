@@ -77,7 +77,7 @@ void loop() {
 
       monitorCPU();
 
-      for (uint8_t i = 0; i < 64; i++) {
+      for (uint8_t i = 0; i < 70; i++) {
         if (crystals[i].isActive()) {
           crystals[i].draw();
           crystals[i].update();
