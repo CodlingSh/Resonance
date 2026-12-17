@@ -47,6 +47,18 @@ class Crystal {
       y = newY;
     }
 
+    uint8_t getX() {
+      return x;
+    }
+
+    uint8_t getY() {
+      return y;
+    }
+
+    Shape getShape() {
+      return shape;
+    }
+
     void update() {
       if (!active) {return;}
 
@@ -56,7 +68,7 @@ class Crystal {
     }
 
     void draw() {
-      if (shape == NONE) {
+      if (shape == NONE || !active) {
         return;
       }
 
