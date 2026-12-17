@@ -72,7 +72,9 @@ void loop() {
     case 1: // main game
       Gfx.clear(0);
       checkerboard.draw();
+      
       cursor.update();
+
       monitorCPU();
 
       for (uint8_t i = 0; i < 64; i++) {
@@ -92,14 +94,7 @@ void loop() {
 }
 
 void initGame() {
-  // Testing crystal rendering
-  // for (uint8_t i = 0; i < 5; i++) {
-  //   crystals[i].setShape((Shape)random(1, 6));
-  //   crystals[i].setActive(true);
-  //   crystals[i].setFalling(true);
-  //   crystals[i].setX(random(1, 100));
-  //   crystals[i].setY(0);
-  // }
+
 }
 
 void monitorCPU() {
