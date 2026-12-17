@@ -13,6 +13,10 @@ class Checkerboard {
 
     }
 
+    void placeCrystal(Crystal* currCrystal, uint8_t x, uint8_t y) {
+      board[x][y] = currCrystal;
+    }
+
     void draw() {
       bool isLightTile = false;
 
