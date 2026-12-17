@@ -8,4 +8,4 @@
 
 Checkerboard checkerboard;
 Cursor cursor;
-Crystal crystals[64];
+Crystal crystals[70];
