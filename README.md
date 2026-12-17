@@ -20,7 +20,7 @@ My entry for the CHgame Crystal Jam
 - [X] Implement random two-crystal pieces
 - [X] Spawn pieces in the centre column
 - [X] Implement left and right movement
-- [X] Implement rotation
+- [X] Implement swapping
 - [ ] Implement automatic falling
 - [ ] Implement soft drop
 - [ ] Implement collision detection
