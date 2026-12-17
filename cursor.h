@@ -11,17 +11,45 @@ class Cursor {
       uint8_t y = 15;
       Crystal* crystal1 = nullptr;
       Crystal* crystal2 = nullptr;
-      Crystal* tempCrystal = nullptr;
       Crystal* nextCrystal1;
       Crystal* nextCrystal2;
+      uint8_t startDelay = 15;
+      uint8_t swapDelay = 0;
+      bool swapping = false;
+      bool active = false;
     public:
       
+      bool getActive() {
+        return active;
+      }
+
+      void setActive(bool newActive) {
+        active = newActive;
+      }
+
       void setCrystals() {
+        uint8_t tempShape = 0;
+
         crystal1 = selectCrystal();
         crystal2 = selectCrystal();
+        
+        if (crystal1->getShape() == crystal2->getShape()) {
+          tempShape = random(1, 5);
+          if (tempShape >= crystal1->getShape()) {
+            tempShape++;
+          }
+          crystal2->setShape((Shape)tempShape);
+        }
       }
 
       void swapCrystals() {
+        Crystal* tempCrystal = nullptr;
+
+        if (swapping) {return;}
+
+        swapping = true;
+        swapDelay = 14;
+
         tempCrystal = crystal1;
         crystal1 = crystal2;
         crystal2 = tempCrystal;
@@ -69,6 +97,16 @@ class Cursor {
       }
 
       void update() {
+        if (!active) {
+          startDelay--;
+          if (startDelay <= 0) {
+            active = true;
+          } 
+          else {
+            return;
+          }
+        }
+
         moveCursor();
 
         if (crystal1 == nullptr || crystal2 == nullptr) {
@@ -78,9 +116,21 @@ class Cursor {
         crystal1->setY(y);
         crystal2->setX(x+14);
         crystal2->setY(y);
+
+        if (swapping) {
+          crystal1->setX(crystal1->getX() + swapDelay);
+          crystal2->setX(crystal2->getX() - swapDelay);
+
+          swapDelay -= 2;
+
+          if (swapDelay == 0) {
+            swapping = false;
+          }
+        }
       }
 
       void draw() {
+        if (!active) {return;}
         Gfx.drawRect(x, y, 28, 14, 13);
       }      
 };       
