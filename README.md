@@ -22,7 +22,7 @@ My entry for the CHgame Crystal Jam
 - [X] Implement left and right movement
 - [X] Implement swapping
 - [ ] Implement automatic falling
-- [ ] Implement soft drop
+- [X] Implement soft drop
 - [ ] Implement collision detection
 - [ ] Lock landed crystals into the board
 - [ ] Apply individual crystal gravity
