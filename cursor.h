@@ -110,14 +110,23 @@ class Cursor {
       }
 
       void checkBottom() {
+        uint8_t dropHeight = 127;
         uint8_t col = (x - 1) / 14;
         uint8_t row = (y - 15) / 14;
 
-        // Check bottom of the board
-        if (y + 14 >= 127 && !swapping) {
+        if (checkerboard.getBoard(col, row + 1) != nullptr || checkerboard.getBoard(col + 1, row + 1) != nullptr) {
+          dropHeight = (row+2)*14+1;
+        } 
+
+        // Drop pieces at proper height
+        if (y + 14 >= dropHeight && !swapping) {
+          y = dropHeight - 14;
+          crystal1->setY(y);
+          crystal2->setY(y);
           checkerboard.placeCrystal(crystal1, col, row);
           checkerboard.placeCrystal(crystal2, col+1, row);
           dropCrystals();
+          x = 43;
           y = 15;
         }
       }
