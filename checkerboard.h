@@ -17,6 +17,10 @@ class Checkerboard {
       board[x][y] = currCrystal;
     }
 
+    Crystal* getBoard(uint8_t x, uint8_t y) {
+      return board[x][y];
+    }
+
     void draw() {
       bool isLightTile = false;
 
