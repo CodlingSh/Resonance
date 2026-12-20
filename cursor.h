@@ -90,12 +90,10 @@ class Cursor {
         }
 
         if (chgame.repeat(UP_BUTTON, 12, 3)) {
-          if (y > 15) {
-            y -= 14;
-          }
+          fastDrop();
         }
         else if (chgame.repeat(DOWN_BUTTON, 1, 1)) {
-          y++;
+          y += 4;
         }
 
         if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
@@ -113,22 +111,56 @@ class Cursor {
         uint8_t dropHeight = 127;
         uint8_t col = (x - 1) / 14;
         uint8_t row = (y - 15) / 14;
+        uint8_t height1 = row;
+        uint8_t height2 = row;
 
         if (checkerboard.getBoard(col, row + 1) != nullptr || checkerboard.getBoard(col + 1, row + 1) != nullptr) {
           dropHeight = (row+2)*14+1;
-        } 
+        }
 
         // Drop pieces at proper height
         if (y + 14 >= dropHeight && !swapping) {
+
+          // See where crystals should fall to
+          while (height1 < 7 && checkerboard.getBoard(col, height1 + 1) == nullptr) {
+            height1++;
+          }
+
+          while (height2 < 7 && checkerboard.getBoard(col+1, height2 + 1) == nullptr) {
+            height2++;
+          }
+
           y = dropHeight - 14;
           crystal1->setY(y);
           crystal2->setY(y);
-          checkerboard.placeCrystal(crystal1, col, row);
-          checkerboard.placeCrystal(crystal2, col+1, row);
-          dropCrystals();
-          x = 43;
-          y = 15;
+          crystal1->setFinalHeight(height1 * 14 + 15);
+          crystal2->setFinalHeight(height2 * 14 + 15);
+          crystal1->setFalling(height1 > row);
+          crystal2->setFalling(height2 > row);
+          active = false;
+          if (crystal1->getY() == crystal1->getFinalHeight() && crystal2->getY() == crystal2->getFinalHeight()) {
+            checkerboard.placeCrystal(crystal1, col, height1);
+            checkerboard.placeCrystal(crystal2, col+1, height2);
+            dropCrystals();
+            active = true;
+            x = 43;
+            y = 15;
+          }
+          
         }
+      }
+
+      void fastDrop() {
+        if (swapping || !crystal1 || !crystal2) {return;}
+
+        uint8_t col = (x - 1) / 14;
+        uint8_t row = (y - 15) / 14;
+
+        while (row < 7 && checkerboard.getBoard(col, row + 1) == nullptr && checkerboard.getBoard(col + 1, row + 1) == nullptr) {
+          row++;
+        }
+
+        y = 15 + row * 14;
       }
 
       void update() {
@@ -169,7 +201,10 @@ class Cursor {
 
       void draw() {
         if (!active) {return;}
+
         Gfx.drawRect(x, y, 28, 14, 13);
+        Gfx.drawFastVLine(x, 15, 112, 13);
+        Gfx.drawFastVLine(x + 28, 15, 112, 13);
       }      
 };       
 

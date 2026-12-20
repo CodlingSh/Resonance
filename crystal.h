@@ -14,6 +14,7 @@ class Crystal {
   private:
     uint8_t x = 222;
     uint8_t y = 222;
+    uint8_t finalHeight;
     Shape shape = NONE;
     bool active = false;
     bool falling = false;
@@ -29,6 +30,10 @@ class Crystal {
 
     void setShape(Shape newType) {
       shape = newType;
+    }
+
+    void setFinalHeight(uint8_t newHeight) {
+      finalHeight = newHeight;
     }
 
     void setActive(bool newActive) {
@@ -59,11 +64,19 @@ class Crystal {
       return shape;
     }
 
+    uint8_t getFinalHeight() {
+      return finalHeight;
+    }
+
     void update() {
-      if (!active) {return;}
+      if (!active || !falling) {return;}
 
       if (falling) {
-        y++;
+        y += 2;
+
+        if (y >= finalHeight) {
+          falling = false;
+        }
       }
     }
 
