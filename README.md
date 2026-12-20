@@ -21,7 +21,7 @@ My entry for the CHgame Crystal Jam
 - [X] Spawn pieces in the centre column
 - [X] Implement left and right movement
 - [X] Implement swapping
-- [ ] Implement automatic falling
+- [x] Implement fast drop
 - [X] Implement soft drop
 - [ ] Implement collision detection
 - [ ] Lock landed crystals into the board
