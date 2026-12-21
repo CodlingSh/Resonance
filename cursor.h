@@ -11,16 +11,16 @@ class Cursor {
     private:
       uint8_t x = 43;
       uint8_t y = 15;
+      uint8_t hangTime = 30;
       Crystal* crystal1 = nullptr;
       Crystal* crystal2 = nullptr;
       Crystal* nextCrystal1;
       Crystal* nextCrystal2;
-      uint8_t startDelay = 15;
       uint8_t swapDelay = 0;
       uint8_t fallDelay = 5;
       uint8_t fallDistance = 1;
       bool swapping = false;
-      bool active = false;
+      bool active = true;
     public:
       
       bool getActive() {
@@ -89,7 +89,7 @@ class Cursor {
           }
         }
 
-        if (chgame.repeat(UP_BUTTON, 12, 3)) {
+        if (chgame.justPressed(UP_BUTTON)) {
           fastDrop();
         }
         else if (chgame.repeat(DOWN_BUTTON, 1, 1)) {
@@ -100,54 +100,63 @@ class Cursor {
           swapCrystals();
         }
 
-        fallDelay--;
-        if (fallDelay <= 0) {
+        if (fallDelay > 0) {
+          fallDelay--;
+        }
+        if (hangTime > 0) {
+          hangTime--;
+        }
+
+        if (fallDelay <= 0 && hangTime <= 0) {
           y++;
           fallDelay = 10;
         }
       }
 
       void checkBottom() {
-        uint8_t dropHeight = 127;
+        uint8_t dropHeight = 113;
         uint8_t col = (x - 1) / 14;
         uint8_t row = (y - 15) / 14;
-        uint8_t height1 = row;
-        uint8_t height2 = row;
+        uint8_t leftColHeight = 113;
+        uint8_t rightColHeight = 113;
 
-        if (checkerboard.getBoard(col, row + 1) != nullptr || checkerboard.getBoard(col + 1, row + 1) != nullptr) {
-          dropHeight = (row+2)*14+1;
+        if (hangTime != 0) {return;}
+        
+        if (row >= 7 || checkerboard.getBoard(col, row+1) != nullptr || checkerboard.getBoard(col+1, row+1) != nullptr) {
+          dropHeight = row * 14 + 15;
         }
 
-        // Drop pieces at proper height
-        if (y + 14 >= dropHeight && !swapping) {
-
-          // See where crystals should fall to
-          while (height1 < 7 && checkerboard.getBoard(col, height1 + 1) == nullptr) {
-            height1++;
-          }
-
-          while (height2 < 7 && checkerboard.getBoard(col+1, height2 + 1) == nullptr) {
-            height2++;
-          }
-
-          y = dropHeight - 14;
-          crystal1->setY(y);
-          crystal2->setY(y);
-          crystal1->setFinalHeight(height1 * 14 + 15);
-          crystal2->setFinalHeight(height2 * 14 + 15);
-          crystal1->setFalling(height1 > row);
-          crystal2->setFalling(height2 > row);
-          active = false;
-          if (crystal1->getY() == crystal1->getFinalHeight() && crystal2->getY() == crystal2->getFinalHeight()) {
-            checkerboard.placeCrystal(crystal1, col, height1);
-            checkerboard.placeCrystal(crystal2, col+1, height2);
-            dropCrystals();
-            active = true;
-            x = 43;
-            y = 15;
-          }
-          
+        if (y >= dropHeight) {
+          y = dropHeight;
+          // Set where the crystals should fall
+          leftColHeight = checkFinalHeight(col, row);
+          rightColHeight = checkFinalHeight(col+1, row);
+          crystal1->setY(leftColHeight);
+          crystal2->setY(rightColHeight);
+          // End the swap and set crystals to their final non-swapped value
+          swapDelay = 0;
+          swapping = false;
+          crystal1->setX(x);
+          crystal2->setX(x + 14);
+          // Place crystals on the board and empty cursor
+          checkerboard.placeCrystal(crystal1, col, (leftColHeight - 15) / 14);
+          checkerboard.placeCrystal(crystal2, col+1, (rightColHeight - 15) / 14);
+          dropCrystals();
+          // Restart cursor
+          x = 43;
+          y = 15;
+          hangTime = 30;
         }
+      }
+
+      uint8_t checkFinalHeight(uint8_t curCol, uint8_t curRow) {
+        for (uint8_t i = curRow; i < 7; i++) {
+          if (checkerboard.getBoard(curCol, i + 1) != nullptr) {
+            return i * 14 + 15;
+          }
+        }
+
+        return 113;
       }
 
       void fastDrop() {
@@ -164,15 +173,6 @@ class Cursor {
       }
 
       void update() {
-        if (!active) {
-          startDelay--;
-          if (startDelay <= 0) {
-            active = true;
-          } 
-          else {
-            return;
-          }
-        }
 
         moveCursor();
 
