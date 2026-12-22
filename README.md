@@ -23,8 +23,9 @@ My entry for the CHgame Crystal Jam
 - [X] Implement swapping
 - [x] Implement fast drop
 - [X] Implement soft drop
-- [ ] Implement collision detection
+- [X] Implement collision detection
 - [X] Lock landed crystals into the board
+- [X] Make it so soft/fast drop cannot be spammed
 - [ ] Apply individual crystal gravity
 - [ ] Implement game over when spawning is blocked
 
