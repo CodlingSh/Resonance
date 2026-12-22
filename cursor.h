@@ -11,7 +11,7 @@ class Cursor {
     private:
       uint8_t x = 43;
       uint8_t y = 15;
-      uint8_t hangTime = 30;
+      uint8_t hangTime = 60;
       Crystal* crystal1 = nullptr;
       Crystal* crystal2 = nullptr;
       Crystal* nextCrystal1;
@@ -21,8 +21,9 @@ class Cursor {
       uint8_t fallDistance = 1;
       bool swapping = false;
       bool active = true;
-    public:
+      bool softDropActive = false;
       
+    public:
       bool getActive() {
         return active;
       }
@@ -79,12 +80,12 @@ class Cursor {
 
       void moveCursor() {
         if (chgame.repeat(LEFT_BUTTON, 12, 3)) {
-          if (x > 1) {
+          if (x > 1 && checkerboard.getBoard(((x - 1) / 14) - 1, (y - 15 + 13) / 14) == nullptr) {
             x -= 14;
           }
         }
         else if (chgame.repeat(RIGHT_BUTTON, 12, 3)) {
-          if (x < 85) {
+          if (x < 85 && checkerboard.getBoard(((x - 1) / 14) + 2, (y - 15 + 13) / 14) == nullptr) {
             x += 14;
           }
         }
@@ -92,7 +93,12 @@ class Cursor {
         if (chgame.justPressed(UP_BUTTON)) {
           fastDrop();
         }
-        else if (chgame.repeat(DOWN_BUTTON, 1, 1)) {
+        else if (chgame.justPressed(DOWN_BUTTON)) {
+          hangTime = 0;
+          softDropActive = true;
+        }
+
+        if (chgame.repeat(DOWN_BUTTON, 1, 1) && softDropActive) {
           y += 4;
         }
 
@@ -145,7 +151,8 @@ class Cursor {
           // Restart cursor
           x = 43;
           y = 15;
-          hangTime = 30;
+          hangTime = 60;
+          softDropActive = false;
         }
       }
 
@@ -161,6 +168,8 @@ class Cursor {
 
       void fastDrop() {
         if (swapping || !crystal1 || !crystal2) {return;}
+        
+        hangTime = 0;
 
         uint8_t col = (x - 1) / 14;
         uint8_t row = (y - 15) / 14;
@@ -204,7 +213,14 @@ class Cursor {
 
         Gfx.drawRect(x, y, 28, 14, 13);
         Gfx.drawFastVLine(x, 15, 112, 13);
-        Gfx.drawFastVLine(x + 28, 15, 112, 13);
+        Gfx.drawFastVLine(x + 27, 15, 112, 13);
+
+        if (softDropActive) {
+          text35(0, 7, "true", 5);
+        } 
+        else {
+          text35(0, 7, "false", 5);
+        }
       }      
 };       
 
