@@ -137,8 +137,10 @@ class Cursor {
           // Set where the crystals should fall
           leftColHeight = checkFinalHeight(col, row);
           rightColHeight = checkFinalHeight(col+1, row);
-          crystal1->setY(leftColHeight);
-          crystal2->setY(rightColHeight);
+          crystal1->setFinalHeight(leftColHeight);
+          crystal2->setFinalHeight(rightColHeight);
+          crystal1->setFalling(true);
+          crystal2->setFalling(true);
           // End the swap and set crystals to their final non-swapped value
           swapDelay = 0;
           swapping = false;
