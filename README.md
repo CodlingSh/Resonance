@@ -66,7 +66,7 @@ My entry for the CHgame Crystal Jam
 - [ ] Finalize HUD decorations
 
 ## Phase 6 — Sound
-- [ ] Add movement and rotation sounds
+- [ ] Add movement and swapping sounds
 - [ ] Add crystal landing sound
 - [ ] Add crystal powering sound
 - [ ] Add resonance connection sound
