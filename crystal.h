@@ -14,10 +14,16 @@ class Crystal {
   private:
     uint8_t x = 222;
     uint8_t y = 222;
-    uint8_t finalHeight;
+    uint8_t finalHeight = 0;
     Shape shape = NONE;
     bool active = false;
     bool falling = false;
+    bool settled = false;
+    uint8_t acc = 20;
+    uint8_t maxVel = 800;
+    uint8_t vel = 0;
+    bool permaDrop = false;
+
   public:
 
     bool isActive() {
@@ -26,6 +32,10 @@ class Crystal {
 
     bool isFalling() {
       return falling;
+    }
+
+    bool isSettled() {
+      return settled;
     }
 
     void setShape(Shape newType) {
@@ -42,6 +52,14 @@ class Crystal {
 
     void setFalling(bool newFalling) {
       falling = newFalling;
+    }
+
+    void setPermaDrop(bool newPermaDrop) {
+      permaDrop = newPermaDrop;
+    }
+
+    void setSettled(bool newSettled) {
+      settled = newSettled;
     }
 
     void setX(uint8_t newX) {
@@ -69,13 +87,27 @@ class Crystal {
     }
 
     void update() {
-      if (!active || !falling) {return;}
+      if (!active && !falling) {return;}
 
       if (falling) {
-        y += 2;
+        y += 4;
 
         if (y >= finalHeight) {
           falling = false;
+          y = finalHeight;
+        }
+      }
+
+      if (permaDrop) {
+        y += 4;
+
+        if (y >= 140) {
+          active = false;
+          shape = NONE;
+          x = 222;
+          y = 222;
+          permaDrop = false;
+          finalHeight = 0;
         }
       }
     }
