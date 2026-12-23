@@ -26,7 +26,7 @@ My entry for the CHgame Crystal Jam
 - [X] Implement collision detection
 - [X] Lock landed crystals into the board
 - [X] Make it so soft/fast drop cannot be spammed
-- [ ] Apply individual crystal gravity
+- [X] Apply individual crystal gravity
 - [ ] Implement game over when spawning is blocked
 
 ## Phase 3 — Resonance mechanic
