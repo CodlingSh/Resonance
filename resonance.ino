@@ -6,6 +6,8 @@
 
 #include "globals.h"
 
+bool gameOver = false;
+
 // FOR CPU MONITORING
 uint32_t frameStart = 0;
 uint32_t frameTime = 0;
@@ -71,20 +73,44 @@ void loop() {
 
     case 1: // main game
       Gfx.clear(0);
-      checkerboard.draw();
       
-      cursor.update();
-
-      monitorCPU();
+      checkerboard.draw();
+      if (!gameOver) {cursor.update();}
 
       for (uint8_t i = 0; i < 70; i++) {
         if (crystals[i].isActive()) {
-          crystals[i].draw();
           crystals[i].update();
+          crystals[i].draw();
+
+          if (!crystals[i].isSettled() && crystals[i].getY() >= crystals[i].getFinalHeight() && crystals[i].isFalling()) {
+            // crystals[i].setY(crystals[i].getFinalHeight());
+            crystals[i].setSettled(true);
+            crystals[i].setFalling(false);
+            // checkerboard.placeCrystal(&crystals[i], (crystals[i].getX() - 1) / 14, (crystals[i].getFinalHeight() - 15) / 14);
+          }
         }
       }
 
-      cursor.draw();
+      if (!gameOver) {cursor.draw();}
+
+      if (checkerboard.getBoard(3, 0) != nullptr) {
+        gameOver = true;
+      }
+
+      if (gameOver) { // Make crystals fall in cool patterns
+        for (uint8_t x = 0; x < 8; x++) {
+          for (uint8_t y = 0; y < 8; y++) {
+            Crystal* curCrys = checkerboard.getBoard(x, y);
+            curCrys->setPermaDrop(true);
+          }
+        }
+      }
+
+      monitorCPU();
+      
+      break;
+
+    case 7: // game over
       
       break;
 
