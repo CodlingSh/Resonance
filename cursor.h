@@ -14,14 +14,15 @@ class Cursor {
       uint8_t hangTime = 60;
       Crystal* crystal1 = nullptr;
       Crystal* crystal2 = nullptr;
-      Crystal* nextCrystal1;
-      Crystal* nextCrystal2;
+      Crystal* nextCrystal1 = nullptr;
+      Crystal* nextCrystal2 = nullptr;
       uint8_t swapDelay = 0;
       uint8_t fallDelay = 5;
       uint8_t fallDistance = 1;
       bool swapping = false;
       bool active = true;
       bool softDropActive = false;
+      bool gameStart = true;
       
     public:
       bool getActive() {
@@ -35,8 +36,11 @@ class Cursor {
       void setCrystals() {
         uint8_t tempShape = 0;
 
-        crystal1 = selectCrystal();
-        crystal2 = selectCrystal();
+        crystal1 = nextCrystal1;
+        crystal2 = nextCrystal2;
+
+        nextCrystal1 = nullptr;
+        nextCrystal2 = nullptr;
         
         // if (crystal1->getShape() == crystal2->getShape()) {
         //   tempShape = random(1, 5);
@@ -146,10 +150,11 @@ class Cursor {
           swapping = false;
           crystal1->setX(x);
           crystal2->setX(x + 14);
-          // Place crystals on the board and empty cursor
+          // Place crystals on the board and empty cursor and make pull next crystals forward
           checkerboard.placeCrystal(crystal1, col, (leftColHeight - 15) / 14);
           checkerboard.placeCrystal(crystal2, col+1, (rightColHeight - 15) / 14);
           dropCrystals();
+          setCrystals();
           // Restart cursor
           x = 43;
           y = 15;
@@ -187,20 +192,30 @@ class Cursor {
 
         moveCursor();
 
-        if (crystal1 == nullptr || crystal2 == nullptr) {
-          setCrystals();
+        if (gameStart) {
+          crystal1 = selectCrystal();
+          crystal2 = selectCrystal();
+          gameStart = false;
+        }
+        if (nextCrystal1 == nullptr || nextCrystal2 == nullptr) {
+          nextCrystal1 = selectCrystal();
+          nextCrystal2 = selectCrystal();
         }
         crystal1->setX(x);
         crystal1->setY(y);
         crystal2->setX(x+14);
         crystal2->setY(y);
 
+        nextCrystal1->setX(100);
+        nextCrystal1->setY(0);
+        nextCrystal2->setX(114);
+        nextCrystal2->setY(0);
+
         if (swapping) {
           swapDelay -= 2;
           
           crystal1->setX(crystal1->getX() + swapDelay);
           crystal2->setX(crystal2->getX() - swapDelay);
-
 
           if (swapDelay == 0) {
             swapping = false;
@@ -213,6 +228,7 @@ class Cursor {
       void draw() {
         if (!active) {return;}
 
+        // Cursor
         Gfx.drawRect(x, y, 28, 14, 13);
         Gfx.drawFastVLine(x, 15, 112, 13);
         Gfx.drawFastVLine(x + 27, 15, 112, 13);
