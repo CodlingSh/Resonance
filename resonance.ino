@@ -37,6 +37,7 @@ static const uint16_t palette[16] = {
 };
 
 uint8_t gameState = 0;
+uint8_t gameOverTimer = 60;
 
 void setup() {
   chgame.boot();
@@ -64,7 +65,7 @@ void loop() {
       text35x2(29, 57, "RESONANCE", 5);
       text35(10, 120, "THIS IS A TEST TITLE SCREEN", 4);
 
-      if (chgame.pressed(A_BUTTON) || chgame.pressed(B_BUTTON)) {
+      if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
         randomSeed(micros());
         initGame();
         gameState = 1;
@@ -104,6 +105,12 @@ void loop() {
             curCrys->setPermaDrop(true);
           }
         }
+
+        if (gameOverTimer >= 0) {gameOverTimer--;}
+      }
+
+      if (gameOverTimer <= 0) {
+        gameState = 7;
       }
 
       monitorCPU();
@@ -111,7 +118,13 @@ void loop() {
       break;
 
     case 7: // game over
-      
+      Gfx.clear(6);
+      text35x2(29, 57, "GAME OVER", 5);
+      text35(1, 120, "THIS IS A TEST GAME OVER SCREEN", 4);
+
+      if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
+        gameState = 0;
+      }
       break;
 
   }
@@ -120,7 +133,15 @@ void loop() {
 }
 
 void initGame() {
+  checkerboard.eraseBoard();
+  gameOver = false;
+  gameOverTimer = 60;
 
+  for (uint8_t i = 0; i < 70; i++) {
+    crystals[i].setPermaDrop(false);
+  }
+
+  cursor = Cursor{};
 }
 
 void monitorCPU() {
