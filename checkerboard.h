@@ -22,8 +22,8 @@ class Checkerboard {
     }
 
     void eraseBoard() {
-      for (uint8_t x = 0; x < 7; x++) {
-        for (uint8_t y = 0; y < 7; y++) {
+      for (uint8_t x = 0; x < 8; x++) {
+        for (uint8_t y = 0; y < 8; y++) {
           board[x][y] = nullptr;
         }
       }
