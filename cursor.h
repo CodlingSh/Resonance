@@ -38,13 +38,13 @@ class Cursor {
         crystal1 = selectCrystal();
         crystal2 = selectCrystal();
         
-        if (crystal1->getShape() == crystal2->getShape()) {
-          tempShape = random(1, 5);
-          if (tempShape >= crystal1->getShape()) {
-            tempShape++;
-          }
-          crystal2->setShape((Shape)tempShape);
-        }
+        // if (crystal1->getShape() == crystal2->getShape()) {
+        //   tempShape = random(1, 5);
+        //   if (tempShape >= crystal1->getShape()) {
+        //     tempShape++;
+        //   }
+        //   crystal2->setShape((Shape)tempShape);
+        // }
       }
 
       void dropCrystals() {
