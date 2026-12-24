@@ -113,7 +113,7 @@ void loop() {
         gameState = 7;
       }
 
-      monitorCPU();
+      // monitorCPU();
       
       break;
 
@@ -138,7 +138,7 @@ void initGame() {
   gameOverTimer = 60;
 
   for (uint8_t i = 0; i < 70; i++) {
-    crystals[i].setPermaDrop(false);
+    crystals[i] = Crystal{};
   }
 
   cursor = Cursor{};
