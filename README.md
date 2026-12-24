@@ -27,7 +27,8 @@ My entry for the CHgame Crystal Jam
 - [X] Lock landed crystals into the board
 - [X] Make it so soft/fast drop cannot be spammed
 - [X] Apply individual crystal gravity
-- [ ] Implement game over when spawning is blocked
+- [X] Implement game over when spawning is blocked
+- [ ] Implement next crystal pair
 
 ## Phase 3 — Resonance mechanic
 - [ ] Implement the shuffled beam colour bag
