@@ -19,9 +19,6 @@ class Crystal {
     bool active = false;
     bool falling = false;
     bool settled = false;
-    uint8_t acc = 20;
-    uint8_t maxVel = 800;
-    uint8_t vel = 0;
     bool permaDrop = false;
 
   public:
@@ -94,6 +91,7 @@ class Crystal {
 
         if (y >= finalHeight) {
           falling = false;
+          settled = true;
           y = finalHeight;
         }
       }
@@ -101,13 +99,8 @@ class Crystal {
       if (permaDrop) {
         y += 4;
 
-        if (y >= 140) {
-          active = false;
-          shape = NONE;
-          x = 222;
-          y = 222;
-          permaDrop = false;
-          finalHeight = 0;
+        if (y >= 130) {
+          *this = Crystal{};
         }
       }
     }
