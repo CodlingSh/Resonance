@@ -22,18 +22,18 @@ static const uint16_t palette[16] = {
     0x223, // 1  - Checkerboard dark
     0x334, // 2  - Checkerboard light
     0x000, // 3  - Black
-    0xAAB, // 4  - Silver / Border
+    0xAAB, // 4  - Silver / default border
     0xFFF, // 5  - White
-    0xB45, // 6  - Red inactive
-    0xE67, // 7  - Red powered
-    0x57B, // 8  - Blue inactive
-    0x69F, // 9  - Blue powered
-    0x496, // 10 - Green inactive
-    0x6D8, // 11 - Green powered
-    0xB93, // 12 - Yellow inactive
-    0xFD6, // 13 - Yellow powered
-    0x85B, // 14 - Purple inactive
-    0xB8E  // 15 - Purple powered
+    0xB45, // 6  - Red dark
+    0xE67, // 7  - Red light
+    0x57B, // 8  - Blue dark
+    0x69F, // 9  - Blue light
+    0x496, // 10 - Green dark
+    0x6D8, // 11 - Green light
+    0xB93, // 12 - Yellow dark
+    0xFD6, // 13 - Yellow light
+    0x85B, // 14 - Purple dark
+    0xB8E  // 15 - Purple light
 };
 
 uint8_t gameState = 0;
@@ -92,7 +92,11 @@ void loop() {
         }
       }
 
-      if (!gameOver) {cursor.draw();}
+      if (!gameOver) {
+        cursor.draw();
+        beam.update();
+        beam.draw();
+      }
 
       if (checkerboard.getBoard(3, 0) != nullptr) {
         gameOver = true;
