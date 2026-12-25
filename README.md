@@ -31,9 +31,9 @@ My entry for the CHgame Crystal Jam
 - [X] Implement next crystal pair
 
 ## Phase 3 — Resonance mechanic
-- [ ] Implement the shuffled beam colour bag
-- [ ] Draw the sweeping resonance beam
-- [ ] Advance the beam across the playfield
+- [X] Implement the shuffled beam colour bag
+- [X] Draw the sweeping resonance beam
+- [X] Advance the beam across the playfield
 - [ ] Power matching crystals touched by the beam
 - [ ] Detect two powered crystals aligned horizontally
 - [ ] Detect two powered crystals aligned vertically
