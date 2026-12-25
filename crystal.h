@@ -4,7 +4,7 @@
 enum Shape {
   NONE,
   SQUARE,
-  TRIANGLE,
+  // TRIANGLE,
   CIRCLE,
   DIAMOND,
   RHOMBUS
@@ -114,9 +114,9 @@ class Crystal {
         case SQUARE:
           Gfx.drawSprite4(SQUARESPR, x, y, 0);
           break;
-        case TRIANGLE:
-          Gfx.drawSprite4(TRIANGLESPR, x, y, 0);
-          break;
+        // case TRIANGLE:
+        //   Gfx.drawSprite4(TRIANGLESPR, x, y, 0);
+        //   break;
         case CIRCLE:
           Gfx.drawSprite4(CIRCLESPR, x, y, 0);
           break;
