@@ -74,7 +74,7 @@ class Cursor {
         for (uint8_t i = 0; i < 70; i++) {
           if (!crystals[i].isActive()) {
             crystals[i].setActive(true);
-            crystals[i].setShape((Shape)random(1, 6));
+            crystals[i].setShape((Shape)random(1, 5)); //6));
             return &crystals[i];
           }
         }
