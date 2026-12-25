@@ -146,6 +146,7 @@ void initGame() {
   }
 
   cursor = Cursor{};
+  beam.shuffleColors();
 }
 
 void monitorCPU() {
