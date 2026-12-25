@@ -5,7 +5,9 @@
 #include "checkerboard.h"
 #include "cursor.h"
 #include "crystal.h"
+#include "beam.h"
 
 Checkerboard checkerboard;
 Cursor cursor;
 Crystal crystals[70];
+Beam beam;
