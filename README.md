@@ -34,7 +34,7 @@ My entry for the CHgame Crystal Jam
 - [X] Implement the shuffled beam colour bag
 - [X] Draw the sweeping resonance beam
 - [X] Advance the beam across the playfield
-- [ ] Power matching crystals touched by the beam
+- [X] Power matching crystals touched by the beam
 - [ ] Detect two powered crystals aligned horizontally
 - [ ] Detect two powered crystals aligned vertically
 - [ ] Mark endpoints and intervening crystals for destruction
