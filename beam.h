@@ -50,11 +50,12 @@ class Beam {
 
     void update() {
       trackBeam();
+      x /= 2;
     }
 
     void draw() {
       // Draw beam
-      if (active) {Gfx.drawFastVLine(x / 2, 14, 127, colors[colorIndex]);}
+      if (active) {Gfx.drawFastVLine(x, 14, 127, colors[colorIndex]);}
       // Draw symbols for the upcoming colors.
       Gfx.fillRect(115, 16, 12, 12, colors[0]);
       Gfx.fillRect(115, 30, 12, 12, colors[1]);
