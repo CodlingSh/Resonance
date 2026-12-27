@@ -21,6 +21,7 @@ class Crystal {
     bool settled = false;
     bool permaDrop = false;
     bool powered = false;
+    bool toBeDestroyed = false;
     const uint8_t* currSpr = nullptr;
 
   public:
@@ -69,6 +70,10 @@ class Crystal {
       powered = newPowered;
     }
 
+    void setToBeDestroyed(bool newToBeDestroyed) {
+      toBeDestroyed = newToBeDestroyed;
+    }
+
     void setX(uint8_t newX) {
       x = newX;
     }
@@ -91,6 +96,14 @@ class Crystal {
 
     uint8_t getFinalHeight() {
       return finalHeight;
+    }
+
+    bool isToBeDestroyed() {
+      return toBeDestroyed;
+    }
+
+    void destroyCrystal() {
+      *this = Crystal{};
     }
 
     void update() {
