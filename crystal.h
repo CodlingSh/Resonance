@@ -20,6 +20,8 @@ class Crystal {
     bool falling = false;
     bool settled = false;
     bool permaDrop = false;
+    bool powered = false;
+    uint8_t* currSpr = nullptr;
 
   public:
 
@@ -57,6 +59,10 @@ class Crystal {
 
     void setSettled(bool newSettled) {
       settled = newSettled;
+    }
+
+    void setPowered(bool newPowered) {
+      powered = newPowered;
     }
 
     void setX(uint8_t newX) {
@@ -112,22 +118,40 @@ class Crystal {
 
       switch(shape) {
         case SQUARE:
-          Gfx.drawSprite4(SQUARESPR, x, y, 0);
+          if (powered) {
+            currSpr = SQUARESPRPOWERED;
+          }
+          else {
+            currSpr = SQUARESPR;
+          }
           break;
-        // case TRIANGLE:
-        //   Gfx.drawSprite4(TRIANGLESPR, x, y, 0);
-        //   break;
         case CIRCLE:
-          Gfx.drawSprite4(CIRCLESPR, x, y, 0);
+          if (powered) {
+            currSpr = CIRCLESPRPOWERED;
+          }
+          else {
+            currSpr = CIRCLESPR;
+          }
           break;
         case DIAMOND:
-          Gfx.drawSprite4(DIAMONDSPR, x, y, 0);
+          if (powered) {
+            currSpr = DIAMONDSPRPOWERED;
+          }
+          else {
+            currSpr = DIAMONDSPR;
+          }
           break;
         case RHOMBUS:
-          Gfx.drawSprite4(RHOMBUSSPR, x, y, 0);
+          if (powered) {
+            currSpr = RHOMBUSSPRPOWERED;
+          }
+          else {
+            currSpr = RHOMBUSSPR;
+          }
           break;
       }
-      
+
+      Gfx.drawSprite4(&currSpr, x, y, 0);
     }
 };
 
