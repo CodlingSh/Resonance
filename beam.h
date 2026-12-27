@@ -5,13 +5,25 @@ class Beam {
   private:
     bool active = false;
     uint8_t x = 1;
-    uint8_t colors[4] = {7, 9, 11, 15};
+    uint8_t colors[4] = {15, 11, 9, 7};
     uint8_t colorIndex = 3;
     uint8_t restartDelay = 136;
   public:
 
     uint8_t getX() {
-      return x;
+      return x / 2;
+    }
+
+    uint8_t getCol() {
+      return (getX() - 1) / 14;
+    }
+
+    uint8_t getCurColor() {
+      return colors[colorIndex];
+    }
+
+    bool isActive() {
+      return active;
     }
 
     void trackBeam() {
@@ -50,12 +62,11 @@ class Beam {
 
     void update() {
       trackBeam();
-      x /= 2;
     }
 
     void draw() {
       // Draw beam
-      if (active) {Gfx.drawFastVLine(x, 14, 127, colors[colorIndex]);}
+      if (active) {Gfx.drawFastVLine(getX(), 14, 127, colors[colorIndex]);}
       // Draw symbols for the upcoming colors.
       Gfx.fillRect(115, 16, 12, 12, colors[0]);
       Gfx.fillRect(115, 30, 12, 12, colors[1]);
