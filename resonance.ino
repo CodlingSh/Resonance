@@ -38,6 +38,10 @@ static const uint16_t palette[16] = {
 
 uint8_t gameState = 0;
 uint8_t gameOverTimer = 60;
+Crystal* activeCrystals[70] = {nullptr};
+Crystal* crystalsToDestroy[70] = {nullptr};
+uint8_t activeCrystalCount = 0;
+uint8_t globalRadius = 3;
 
 void setup() {
   chgame.boot();
@@ -98,6 +102,8 @@ void loop() {
         beam.draw();
       }
 
+      powerCrystals();
+
       if (checkerboard.getBoard(3, 0) != nullptr) {
         gameOver = true;
       }
@@ -117,7 +123,7 @@ void loop() {
         gameState = 7;
       }
 
-      // monitorCPU();
+      monitorCPU();
       
       break;
 
@@ -130,7 +136,6 @@ void loop() {
         gameState = 0;
       }
       break;
-
   }
 
   Gfx.displayAsync();
@@ -149,6 +154,51 @@ void initGame() {
   beam.shuffleColors();
 }
 
+void powerCrystals() {
+  if (!beam.isActive()) {return;}
+
+  // Power crystals when hit by beam. Only check 1 per 14 pixels
+  for (uint8_t i = 0; i < 8; i++) {
+    Crystal* curCrys = checkerboard.getBoard(beam.getCol(), i);
+        
+    if (!curCrys->isPowered()) {
+      if (
+        beam.getCurColor() == 15 && curCrys->getShape() == 1 ||
+        beam.getCurColor() == 11 && curCrys->getShape() == 2 ||
+        beam.getCurColor() == 9 && curCrys->getShape() == 3 ||
+        beam.getCurColor() == 7 && curCrys->getShape() == 4
+      ) {
+        curCrys->setPowered(true);
+        activeCrystals[activeCrystalCount] = curCrys;
+        activeCrystalCount++;
+      }
+    }
+  }
+
+  // Draw radius in the center of the crystal
+  for (uint8_t i = 0; i < activeCrystalCount; i++) {
+    if (activeCrystals[i] != nullptr) {
+      Gfx.drawCircle(activeCrystals[i]->getX() + 6, activeCrystals[i]->getY() + 6, globalRadius / 3, beam.getCurColor());
+    }
+  }
+
+  globalRadius++;
+  if (globalRadius > 30) {
+    globalRadius = 3;
+  }
+
+  // Depower crystals once beam crosses screen
+  if (beam.getX() >= 112) {
+    for (uint8_t i = 0; i < activeCrystalCount; i++) {
+      if (activeCrystals[i] != nullptr) {
+        activeCrystals[i]->setPowered(false);
+        activeCrystals[i] = nullptr;
+      }
+    }
+    activeCrystalCount = 0;
+  }
+}
+
 void monitorCPU() {
   frameTime = micros() - frameStart;
   cpuLoad = (frameTime * 100UL) / FRAME_BUDGET;
@@ -162,7 +212,7 @@ void monitorCPU() {
   char* p = fmtStr(buffer, "CPU: ");
   p = fmtInt(p, cpuLoad);
   p = fmtStr(p, "% MAX: ");
-  p = fmtInt(p, cpuMax);
+  p = fmtInt(p, beam.getCol());
   fmtStr(p, "%");
 
   Gfx.fillRect(0, 0, 128, 7, 0);
