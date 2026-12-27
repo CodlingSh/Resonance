@@ -3,11 +3,11 @@
 
 enum Shape {
   NONE,
-  SQUARE,
-  // TRIANGLE,
-  CIRCLE,
-  DIAMOND,
-  RHOMBUS
+  SQUARE, // Purple - 15
+  // TRIANGLE, // Yellow - 13
+  CIRCLE, // Green - 11
+  DIAMOND, // Blue - 9
+  RHOMBUS // Red - 7
 };
 
 class Crystal {
@@ -21,7 +21,7 @@ class Crystal {
     bool settled = false;
     bool permaDrop = false;
     bool powered = false;
-    uint8_t* currSpr = nullptr;
+    const uint8_t* currSpr = nullptr;
 
   public:
 
@@ -35,6 +35,10 @@ class Crystal {
 
     bool isSettled() {
       return settled;
+    }
+
+    bool isPowered() {
+      return powered;
     }
 
     void setShape(Shape newType) {
@@ -151,7 +155,7 @@ class Crystal {
           break;
       }
 
-      Gfx.drawSprite4(&currSpr, x, y, 0);
+      Gfx.drawSprite4(currSpr, x, y, 0);
     }
 };
 
