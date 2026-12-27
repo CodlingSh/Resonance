@@ -103,6 +103,7 @@ void loop() {
       }
 
       powerCrystals();
+      destroyCrystals();
 
       if (checkerboard.getBoard(3, 0) != nullptr) {
         gameOver = true;
@@ -196,6 +197,31 @@ void powerCrystals() {
       }
     }
     activeCrystalCount = 0;
+  }
+}
+
+void destroyCrystals() {
+  // crystals[i].getX() - 1) / 14, (crystals[i].getFinalHeight() - 15) / 14
+
+  for (uint8_t i; i < activeCrystalCount; i++) {
+    Crystal* curCrys = activeCrystals[i];
+    uint8_t curCrysX = (curCrys->getX() - 1) / 14;
+    uint8_t curCrysY = (curCrys->getY() - 15) / 14;
+
+    if (
+      checkerboard.getBoard(curCrysX - 1, curCrysY) ||
+      checkerboard.getBoard(curCrysX, curCrysY - 1) ||
+      checkerboard.getBoard(curCrysX + 1, curCrysY) ||
+      checkerboard.getBoard(curCrysX, curCrysY + 1)
+    ) {
+      curCrys->setToBeDestroyed(true);
+    }
+  }
+
+  for (uint8_t i; i < activeCrystalCount; i++) {
+    if (activeCrystals[i]->isToBeDestroyed()) {
+      activeCrystals[i]->destroyCrystal();
+    }
   }
 }
 
