@@ -187,8 +187,57 @@ void powerCrystals() {
   if (globalRadius > 30) {
     globalRadius = 3;
   }
+}
 
-  // Depower crystals once beam crosses screen
+void destroyCrystals() {
+
+  for (uint8_t i = 0; i < activeCrystalCount; i++) {
+    Crystal* curCrys = activeCrystals[i];
+    uint8_t curCrysX = (curCrys->getX() - 1) / 14;
+    uint8_t curCrysY = (curCrys->getY() - 15) / 14;
+
+    if (
+      checkerboard.getBoard(curCrysX - 1, curCrysY)->isPowered() ||
+      checkerboard.getBoard(curCrysX, curCrysY - 1)->isPowered() ||
+      checkerboard.getBoard(curCrysX + 1, curCrysY)->isPowered() ||
+      checkerboard.getBoard(curCrysX, curCrysY + 1)->isPowered()
+    ) {
+      curCrys->setToBeDestroyed(true);
+    }
+  }
+
+  // When beam makes it to the end
+  if (beam.getX() >= 112) {
+    // Destroy crystals once beam makes it to the end
+    for (uint8_t i = 0; i < activeCrystalCount; i++) {
+      if (activeCrystals[i]->isToBeDestroyed()) {
+        activeCrystals[i]->destroyCrystal();
+      }
+      
+    }
+    
+    // Move every crystal above the destroyed crystal down 1.
+    for (uint8_t i = 0; i < activeCrystalCount; i++) {
+      Crystal* curCrys = activeCrystals[i];
+      uint8_t curCrysX = (curCrys->getX() - 1) / 14;
+      uint8_t curCrysY = (curCrys->getY() - 15) / 14;
+      
+      for (int8_t j = curCrysY - 1; j >= 0; j--) {
+        if (checkerboard.getBoard(curCrysX, j) == nullptr) {
+          break;
+        }
+
+        if (checkerboard.getBoard(curCrysX, j) != nullptr) {
+          checkerboard.getBoard(curCrysX, j)->setFalling(true);
+          checkerboard.getBoard(curCrysX, j)->setSettled(false);
+          checkerboard.getBoard(curCrysX, j)->setFinalHeight(curCrys->getY() - 14);
+        }
+      }
+    }
+  }
+
+
+  // Remove remaining crystals and depower crystals once beam crosses screen
   if (beam.getX() >= 112) {
     for (uint8_t i = 0; i < activeCrystalCount; i++) {
       if (activeCrystals[i] != nullptr) {
@@ -197,31 +246,6 @@ void powerCrystals() {
       }
     }
     activeCrystalCount = 0;
-  }
-}
-
-void destroyCrystals() {
-  // crystals[i].getX() - 1) / 14, (crystals[i].getFinalHeight() - 15) / 14
-
-  for (uint8_t i; i < activeCrystalCount; i++) {
-    Crystal* curCrys = activeCrystals[i];
-    uint8_t curCrysX = (curCrys->getX() - 1) / 14;
-    uint8_t curCrysY = (curCrys->getY() - 15) / 14;
-
-    if (
-      checkerboard.getBoard(curCrysX - 1, curCrysY) ||
-      checkerboard.getBoard(curCrysX, curCrysY - 1) ||
-      checkerboard.getBoard(curCrysX + 1, curCrysY) ||
-      checkerboard.getBoard(curCrysX, curCrysY + 1)
-    ) {
-      curCrys->setToBeDestroyed(true);
-    }
-  }
-
-  for (uint8_t i; i < activeCrystalCount; i++) {
-    if (activeCrystals[i]->isToBeDestroyed()) {
-      activeCrystals[i]->destroyCrystal();
-    }
   }
 }
 
