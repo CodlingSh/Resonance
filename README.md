@@ -35,10 +35,10 @@ My entry for the CHgame Crystal Jam
 - [X] Draw the sweeping resonance beam
 - [X] Advance the beam across the playfield
 - [X] Power matching crystals touched by the beam
-- [ ] Detect two powered crystals aligned horizontally
-- [ ] Detect two powered crystals aligned vertically
-- [ ] Mark endpoints and intervening crystals for destruction
-- [ ] Destroy all marked crystals simultaneously
+- [X] Detect two powered crystals aligned horizontally
+- [X] Detect two powered crystals aligned vertically
+- [X] Mark endpoints and intervening crystals for destruction
+- [X] Destroy all marked crystals simultaneously
 - [ ] Apply gravity after destruction
 - [ ] Handle subsequent resonance reactions
 - [ ] Remove remaining charges after each sweep
