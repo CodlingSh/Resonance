@@ -66,6 +66,7 @@ void loop() {
 
     case 0: // Title screen
       Gfx.clear(2);
+      drawTitleScreenDiamond(0, 0);
       text35x2(29, 57, "RESONANCE", 5);
       text35(10, 120, "THIS IS A TEST TITLE SCREEN", 4);
 
@@ -190,6 +191,8 @@ void powerCrystals() {
 }
 
 void destroyCrystals() {
+  Crystal* curCrys = nullptr;
+  Crystal* newCrys = nullptr;
 
   for (uint8_t i = 0; i < activeCrystalCount; i++) {
     Crystal* curCrys = activeCrystals[i];
@@ -207,34 +210,51 @@ void destroyCrystals() {
   }
 
   // When beam makes it to the end
-  if (beam.getX() >= 112) {
-    // Destroy crystals once beam makes it to the end
-    for (uint8_t i = 0; i < activeCrystalCount; i++) {
-      if (activeCrystals[i]->isToBeDestroyed()) {
-        activeCrystals[i]->destroyCrystal();
-      }
-      
-    }
-    
-    // Move every crystal above the destroyed crystal down 1.
-    for (uint8_t i = 0; i < activeCrystalCount; i++) {
-      Crystal* curCrys = activeCrystals[i];
-      uint8_t curCrysX = (curCrys->getX() - 1) / 14;
-      uint8_t curCrysY = (curCrys->getY() - 15) / 14;
-      
-      for (int8_t j = curCrysY - 1; j >= 0; j--) {
-        if (checkerboard.getBoard(curCrysX, j) == nullptr) {
-          break;
-        }
+  if (beam.getX() >= 112 && activeCrystalCount > 0) {
 
-        if (checkerboard.getBoard(curCrysX, j) != nullptr) {
-          checkerboard.getBoard(curCrysX, j)->setFalling(true);
-          checkerboard.getBoard(curCrysX, j)->setSettled(false);
-          checkerboard.getBoard(curCrysX, j)->setFinalHeight(curCrys->getY() - 14);
-        }
+  // Destroy matching crystals and depower survivors
+  for (uint8_t i = 0; i < activeCrystalCount; i++) {
+    Crystal* curCrys = activeCrystals[i];
+
+    if (curCrys->isToBeDestroyed()) {
+      uint8_t x = (curCrys->getX() - 1) / 14;
+      uint8_t y = (curCrys->getY() - 15) / 14;
+
+      checkerboard.eraseCrystal(x, y);
+      curCrys->destroyCrystal();
+    }
+    else {
+      curCrys->setPowered(false);
+    }
+
+    activeCrystals[i] = nullptr;
+  }
+
+  activeCrystalCount = 0;
+
+  // Apply gravity
+  for (uint8_t x = 0; x < 8; x++) {
+    uint8_t emptySpaces = 0;
+
+    for (int8_t y = 7; y >= 0; y--) {
+      Crystal* curCrys = checkerboard.getBoard(x, y);
+
+      if (curCrys == nullptr) {
+        emptySpaces++;
+        continue;
+      }
+
+      if (emptySpaces > 0) {
+        checkerboard.eraseCrystal(x, y);
+        checkerboard.placeCrystal(curCrys, x, y + emptySpaces);
+
+        curCrys->setFinalHeight(15 + (y + emptySpaces) * 14);
+        curCrys->setFalling(true);
+        curCrys->setSettled(false);
       }
     }
   }
+}
 
 
   // Remove remaining crystals and depower crystals once beam crosses screen
@@ -246,6 +266,15 @@ void destroyCrystals() {
       }
     }
     activeCrystalCount = 0;
+  }
+}
+
+void drawTitleScreenDiamond(uint8_t x, uint8_t y) {
+  for (int8_t i = 0; i < 31; i++) {
+    int8_t gapLength = abs(15 - i);
+    int8_t lineLength = 31 - (gapLength * 2);
+
+    Gfx.drawFastHLine(x + gapLength, y + i, lineLength, 1);
   }
 }
 
