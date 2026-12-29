@@ -195,15 +195,15 @@ void destroyCrystals() {
   Crystal* newCrys = nullptr;
 
   for (uint8_t i = 0; i < activeCrystalCount; i++) {
-    Crystal* curCrys = activeCrystals[i];
+    curCrys = activeCrystals[i];
     uint8_t curCrysX = (curCrys->getX() - 1) / 14;
     uint8_t curCrysY = (curCrys->getY() - 15) / 14;
 
     if (
-      checkerboard.getBoard(curCrysX - 1, curCrysY)->isPowered() ||
-      checkerboard.getBoard(curCrysX, curCrysY - 1)->isPowered() ||
-      checkerboard.getBoard(curCrysX + 1, curCrysY)->isPowered() ||
-      checkerboard.getBoard(curCrysX, curCrysY + 1)->isPowered()
+      checkerboard.isPoweredAt(curCrysX - 1, curCrysY) ||
+      checkerboard.isPoweredAt(curCrysX, curCrysY - 1) ||
+      checkerboard.isPoweredAt(curCrysX + 1, curCrysY) ||
+      checkerboard.isPoweredAt(curCrysX, curCrysY + 1)
     ) {
       curCrys->setToBeDestroyed(true);
     }
@@ -214,7 +214,7 @@ void destroyCrystals() {
 
   // Destroy matching crystals and depower survivors
   for (uint8_t i = 0; i < activeCrystalCount; i++) {
-    Crystal* curCrys = activeCrystals[i];
+    curCrys = activeCrystals[i];
 
     if (curCrys->isToBeDestroyed()) {
       uint8_t x = (curCrys->getX() - 1) / 14;
@@ -237,7 +237,7 @@ void destroyCrystals() {
     uint8_t emptySpaces = 0;
 
     for (int8_t y = 7; y >= 0; y--) {
-      Crystal* curCrys = checkerboard.getBoard(x, y);
+      curCrys = checkerboard.getBoard(x, y);
 
       if (curCrys == nullptr) {
         emptySpaces++;
