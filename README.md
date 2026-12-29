@@ -39,9 +39,7 @@ My entry for the CHgame Crystal Jam
 - [X] Detect two powered crystals aligned vertically
 - [X] Mark endpoints and intervening crystals for destruction
 - [X] Destroy all marked crystals simultaneously
-- [ ] Apply gravity after destruction
-- [ ] Handle subsequent resonance reactions
-- [ ] Remove remaining charges after each sweep
+- [X] Apply gravity after destruction
 
 ## Phase 4 — Complete gameplay
 - [ ] Implement score calculation
