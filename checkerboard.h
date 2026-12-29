@@ -29,6 +29,10 @@ class Checkerboard {
       }
     }
 
+    void eraseCrystal(uint8_t x, uint8_t y) {
+      board[x][y] = nullptr;
+    }
+
     void draw() {
       bool isLightTile = false;
 
