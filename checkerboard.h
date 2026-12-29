@@ -18,6 +18,10 @@ class Checkerboard {
     }
 
     Crystal* getBoard(uint8_t x, uint8_t y) {
+      if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+        return nullptr;
+      }
+
       return board[x][y];
     }
 
@@ -31,6 +35,12 @@ class Checkerboard {
 
     void eraseCrystal(uint8_t x, uint8_t y) {
       board[x][y] = nullptr;
+    }
+
+    bool isPoweredAt(int16_t x, int16_t y) {
+      Crystal* crystal = getBoard(x, y);
+
+      return crystal != nullptr && crystal->isPowered();
     }
 
     void draw() {
