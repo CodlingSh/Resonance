@@ -42,25 +42,23 @@ My entry for the CHgame Crystal Jam
 - [X] Apply gravity after destruction
 
 ## Phase 4 — Complete gameplay
-- [ ] Implement score calculation
-- [ ] Reward longer resonance connections
-- [ ] Implement consecutive-sweep combo multiplier
+- [X] Implement score calculation
+- [X] Reward longer resonance connections
+- [X] Implement consecutive-sweep combo multiplier
 - [ ] Implement gradually increasing falling speed
-- [ ] Display score along the top
-- [ ] Display the next falling piece
-- [ ] Display the next two beam colours
-- [ ] Display the current combo multiplier
-- [ ] Implement restarting after game over
+- [X] Display score along the top
+- [X] Display the next falling piece
+- [X] Display the next two beam colours
+- [X] Display the current combo multiplier
+- [X] Implement restarting after game over
 
 ## Phase 5 — Graphics and animation
-- [ ] Finalize all five crystal sprites
-- [ ] Add two-shade crystal shading and selective dithering
-- [ ] Finalize the HUD font
+- [X] Finalize all five crystal sprites
+- [X] Finalize the HUD font
 - [ ] Implement expanding circles from radius 7 to 12
 - [ ] Implement one-pixel crystal shaking
-- [ ] Draw energy connections between resonating crystals
 - [ ] Implement crystal shattering particles or flashing
-- [ ] Animate crystals falling into cleared spaces
+- [X] Animate crystals falling into cleared spaces
 - [ ] Polish the beam appearance
 - [ ] Finalize HUD decorations
 
