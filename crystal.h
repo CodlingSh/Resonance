@@ -4,7 +4,7 @@
 enum Shape {
   NONE,
   SQUARE, // Purple - 15
-  // TRIANGLE, // Yellow - 13
+  TRIANGLE, // Yellow - 13
   CIRCLE, // Green - 11
   DIAMOND, // Blue - 9
   RHOMBUS // Red - 7
@@ -164,6 +164,14 @@ class Crystal {
           }
           else {
             currSpr = RHOMBUSSPR;
+          }
+          break;
+        case TRIANGLE:
+          if (powered) {
+            currSpr = TRIANGLESPRPOWERED;
+          }
+          else {
+            currSpr = TRIANGLESPR;
           }
           break;
       }
