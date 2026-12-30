@@ -5,6 +5,7 @@
 */
 
 #include "globals.h"
+#include "score.h"
 
 bool gameOver = false;
 
@@ -40,8 +41,11 @@ uint8_t gameState = 0;
 uint8_t gameOverTimer = 60;
 Crystal* activeCrystals[70] = {nullptr};
 Crystal* crystalsToDestroy[70] = {nullptr};
+bool sweepProcessed = false;
 uint8_t activeCrystalCount = 0;
 uint8_t globalRadius = 3;
+Score score;
+bool crystalsDestroyed = false;
 
 void setup() {
   chgame.boot();
@@ -103,6 +107,8 @@ void loop() {
         beam.draw();
       }
 
+      score.draw();
+
       powerCrystals();
       destroyCrystals();
 
@@ -125,7 +131,7 @@ void loop() {
         gameState = 7;
       }
 
-      monitorCPU();
+      // monitorCPU();
       
       break;
 
@@ -154,6 +160,11 @@ void initGame() {
 
   cursor = Cursor{};
   beam.shuffleColors();
+  score = Score{};
+  score.setCombo(1);
+  crystalsDestroyed = false;
+  sweepProcessed = false;
+  activeCrystalCount = 0;
 }
 
 void powerCrystals() {
@@ -165,10 +176,11 @@ void powerCrystals() {
         
     if (!curCrys->isPowered()) {
       if (
-        beam.getCurColor() == 15 && curCrys->getShape() == 1 ||
-        beam.getCurColor() == 11 && curCrys->getShape() == 2 ||
-        beam.getCurColor() == 9 && curCrys->getShape() == 3 ||
-        beam.getCurColor() == 7 && curCrys->getShape() == 4
+        (beam.getCurColor() == 15 && curCrys->getShape() == SQUARE) ||
+        (beam.getCurColor() == 13 && curCrys->getShape() == TRIANGLE) ||
+        (beam.getCurColor() == 11 && curCrys->getShape() == CIRCLE) ||
+        (beam.getCurColor() == 9 && curCrys->getShape() == DIAMOND) ||
+        (beam.getCurColor() == 7 && curCrys->getShape() == RHOMBUS)
       ) {
         curCrys->setPowered(true);
         activeCrystals[activeCrystalCount] = curCrys;
@@ -210,51 +222,69 @@ void destroyCrystals() {
   }
 
   // When beam makes it to the end
-  if (beam.getX() >= 112 && activeCrystalCount > 0) {
+  if (beam.getX() < 112) {
+    sweepProcessed = false;
+  }
 
-  // Destroy matching crystals and depower survivors
-  for (uint8_t i = 0; i < activeCrystalCount; i++) {
-    curCrys = activeCrystals[i];
+  if (beam.getX() >= 112 && !sweepProcessed) {
+    sweepProcessed = true;
+    crystalsDestroyed = false;
 
-    if (curCrys->isToBeDestroyed()) {
-      uint8_t x = (curCrys->getX() - 1) / 14;
-      uint8_t y = (curCrys->getY() - 15) / 14;
+    // Destroy matching crystals and depower survivors
+    for (uint8_t i = 0; i < activeCrystalCount; i++) {
+      curCrys = activeCrystals[i];
 
-      checkerboard.eraseCrystal(x, y);
-      curCrys->destroyCrystal();
+      if (curCrys->isToBeDestroyed()) {
+        uint8_t x = (curCrys->getX() - 1) / 14;
+        uint8_t y = (curCrys->getY() - 15) / 14;
+
+        checkerboard.eraseCrystal(x, y);
+        curCrys->destroyCrystal();
+        score.incScore(score.getCombo());
+        crystalsDestroyed = true;
+      }
+      else {
+        curCrys->setPowered(false);
+      }
+
+      activeCrystals[i] = nullptr;
+    }
+
+    activeCrystalCount = 0;
+
+    // Update combo multiplier
+    if (crystalsDestroyed) {
+      if (score.getCombo() < 9) {
+        score.setCombo(score.getCombo() + 1);
+      }
     }
     else {
-      curCrys->setPowered(false);
+      score.setCombo(1);
     }
 
-    activeCrystals[i] = nullptr;
-  }
+    // Apply gravity
+    for (uint8_t x = 0; x < 8; x++) {
+      uint8_t emptySpaces = 0;
 
-  activeCrystalCount = 0;
+      for (int8_t y = 7; y >= 0; y--) {
+        curCrys = checkerboard.getBoard(x, y);
 
-  // Apply gravity
-  for (uint8_t x = 0; x < 8; x++) {
-    uint8_t emptySpaces = 0;
+        if (curCrys == nullptr) {
+          emptySpaces++;
+          continue;
+        }
 
-    for (int8_t y = 7; y >= 0; y--) {
-      curCrys = checkerboard.getBoard(x, y);
+        if (emptySpaces > 0) {
+          checkerboard.eraseCrystal(x, y);
+          checkerboard.placeCrystal(curCrys, x, y + emptySpaces);
 
-      if (curCrys == nullptr) {
-        emptySpaces++;
-        continue;
-      }
-
-      if (emptySpaces > 0) {
-        checkerboard.eraseCrystal(x, y);
-        checkerboard.placeCrystal(curCrys, x, y + emptySpaces);
-
-        curCrys->setFinalHeight(15 + (y + emptySpaces) * 14);
-        curCrys->setFalling(true);
-        curCrys->setSettled(false);
+          curCrys->setFinalHeight(15 + (y + emptySpaces) * 14);
+          curCrys->setFalling(true);
+          curCrys->setSettled(false);
+        }
       }
     }
   }
-}
 
 
   // Remove remaining crystals and depower crystals once beam crosses screen
