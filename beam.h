@@ -5,7 +5,7 @@ class Beam {
   private:
     bool active = false;
     uint8_t x = 1;
-    uint8_t colors[4] = {15, 11, 9, 7};
+    uint8_t colors[5] = {15, 13, 11, 9, 7};
     uint8_t colorIndex = 3;
     uint8_t restartDelay = 136;
   public:
@@ -33,6 +33,7 @@ class Beam {
         if (x > 224) {
           // x = 2;
           active = false;
+          colorIndex = (colorIndex + 1) % 5;
         }
       }
       else if (!active) {
@@ -42,7 +43,6 @@ class Beam {
           restartDelay = 76;
           active = true;
           x = 2;
-          colorIndex = (colorIndex + 1) % 4;
         }
       }
     }
@@ -51,8 +51,8 @@ class Beam {
       uint8_t tempColor = 0;
       uint8_t j = 0;
 
-      for (uint8_t i = 0; i < 4; i++) {
-        j = random(i, 4);
+      for (uint8_t i = 0; i < 5; i++) {
+        j = random(i, 5);
 
         tempColor = colors[i];
         colors[i] = colors[j];
@@ -72,6 +72,14 @@ class Beam {
       Gfx.fillRect(115, 30, 12, 12, colors[1]);
       Gfx.fillRect(115, 44, 12, 12, colors[2]);
       Gfx.fillRect(115, 58, 12, 12, colors[3]);
+      Gfx.fillRect(115, 72, 12, 12, colors[4]);
+
+      // Color the border based off the beam
+      // Draw borders
+      Gfx.drawFastVLine(0, 14, 114, colors[colorIndex] - 1);
+      Gfx.drawFastVLine(113, 14, 114, colors[colorIndex] - 1);
+      Gfx.drawFastHLine(1, 14, 127, colors[colorIndex] - 1);
+      Gfx.drawFastHLine(1, 127, 112, colors[colorIndex] - 1);
     }
 };
 
