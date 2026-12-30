@@ -21,7 +21,7 @@ class Score {
     boolean hundredThousandsVis = false;
     boolean millionsVis = false;
     boolean tenMillionsVis = false;
-    uint8_t combo = 0;
+    uint8_t combo = 1;
   public:
 
   void incScore(uint8_t additionalScore) {
