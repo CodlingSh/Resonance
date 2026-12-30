@@ -74,7 +74,7 @@ class Cursor {
         for (uint8_t i = 0; i < 70; i++) {
           if (!crystals[i].isActive()) {
             crystals[i].setActive(true);
-            crystals[i].setShape((Shape)random(1, 5)); //6));
+            crystals[i].setShape((Shape)random(1, 6));
             return &crystals[i];
           }
         }
@@ -229,9 +229,9 @@ class Cursor {
         if (!active) {return;}
 
         // Cursor
-        Gfx.drawRect(x, y, 28, 14, 13);
-        Gfx.drawFastVLine(x, 15, 112, 13);
-        Gfx.drawFastVLine(x + 27, 15, 112, 13);
+        Gfx.drawFastVLine(x, 15, 112, 4);
+        Gfx.drawFastVLine(x + 27, 15, 112, 4);
+        Gfx.drawRect(x, y, 28, 14, 5);
       }      
 };       
 
