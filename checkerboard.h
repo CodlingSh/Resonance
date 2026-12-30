@@ -43,6 +43,18 @@ class Checkerboard {
       return crystal != nullptr && crystal->isPowered();
     }
 
+    bool hasPoweredCrystals(uint8_t col) {
+      if (col >= 8) return false;
+      
+      for (uint8_t y = 0; y < 8; y++) {
+        if (isPoweredAt(col, y)) {
+          return true;
+        }
+      }
+    
+      return false;
+    }
+
     void draw() {
       bool isLightTile = false;
 
