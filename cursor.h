@@ -232,13 +232,6 @@ class Cursor {
         Gfx.drawRect(x, y, 28, 14, 13);
         Gfx.drawFastVLine(x, 15, 112, 13);
         Gfx.drawFastVLine(x + 27, 15, 112, 13);
-
-        if (softDropActive) {
-          text35(0, 7, "true", 5);
-        } 
-        else {
-          text35(0, 7, "false", 5);
-        }
       }      
 };       
 
