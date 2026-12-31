@@ -2,6 +2,7 @@
 
 #include <CHGame.h>
 #include "sprites.h"
+#include "sounds.h"
 #include "checkerboard.h"
 #include "cursor.h"
 #include "crystal.h"
