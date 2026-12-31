@@ -55,29 +55,29 @@ My entry for the CHgame Crystal Jam
 ## Phase 5 — Graphics and animation
 - [X] Finalize all five crystal sprites
 - [X] Finalize the HUD font
-- [ ] Implement expanding circles from radius 7 to 12
+- [X] Implement expanding circles from radius 7 to 12
 - [ ] Implement one-pixel crystal shaking
 - [ ] Implement crystal shattering particles or flashing
 - [X] Animate crystals falling into cleared spaces
 - [ ] Polish the beam appearance
-- [ ] Finalize HUD decorations
+- [X] Finalize HUD decorations
 
 ## Phase 6 — Sound
-- [ ] Add movement and swapping sounds
-- [ ] Add crystal landing sound
-- [ ] Add crystal powering sound
+- [X] Add movement and swapping sounds
+- [X] Add crystal landing sound
+- [X] Add crystal powering sound
 - [ ] Add resonance connection sound
-- [ ] Add crystal shattering sound
-- [ ] Increase sound pitch with combo multiplier
-- [ ] Add sound on/off option
+- [X] Add crystal shattering sound
+- [X] Increase sound pitch with combo multiplier
+- [X] Add sound on/off option
 
 ## Phase 7 — Presentation
-- [ ] Create the Resonance title screen
-- [ ] Create a concise how-to-play screen
+- [X] Create the Resonance title screen
+- [X] Create a concise how-to-play screen
 - [ ] Create the pause screen
 - [ ] Create the game-over screen
 - [ ] Implement persistent high scores
-- [ ] Add credits
+- [X] Add credits
 
 ## Phase 8 — Playtesting and submission
 - [ ] Balance resonance beam speed
