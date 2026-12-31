@@ -6,7 +6,7 @@ class Beam {
     bool active = false;
     uint8_t x = 1;
     uint8_t colors[5] = {15, 13, 11, 9, 7};
-    uint8_t colorIndex = 3;
+    uint8_t colorIndex = 0;
     uint8_t restartDelay = 136;
   public:
 
@@ -28,6 +28,7 @@ class Beam {
 
     void trackBeam() {
       if (active) {
+        
         x++;
 
         if (x > 224) {
@@ -44,6 +45,10 @@ class Beam {
           active = true;
           x = 2;
         }
+      }
+
+      if ((x - 2) % 28 == 0) {
+        audio::sfx(SFX_BEAM);
       }
     }
 

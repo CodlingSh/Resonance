@@ -67,6 +67,28 @@ class Crystal {
     }
 
     void setPowered(bool newPowered) {
+      if (newPowered && !powered) {
+        switch (shape) {
+          case SQUARE:
+            audio::sfx(SFX_POWER_PURPLE);
+            break;
+          case TRIANGLE:
+            audio::sfx(SFX_POWER_YELLOW);
+            break;
+          case CIRCLE:
+            audio::sfx(SFX_POWER_GREEN);
+            break;
+          case DIAMOND:
+            audio::sfx(SFX_POWER_BLUE);
+            break;
+          case RHOMBUS:
+            audio::sfx(SFX_POWER_RED);
+            break;
+          case NONE:
+            break;
+        }
+      }
+
       powered = newPowered;
     }
 

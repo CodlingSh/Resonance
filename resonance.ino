@@ -18,6 +18,25 @@ uint16_t cpuMax = 0;
 
 constexpr uint32_t FRAME_BUDGET = 1000000 / 60;
 
+static const uint16_t colorblindPalette[16] = {
+    0x112, // 0  - HUD
+    0x223, // 1  - Checkerboard dark
+    0x334, // 2  - Checkerboard light
+    0x000, // 3  - Black
+    0xAAB, // 4  - Silver
+    0xFFF, // 5  - White
+    0xC40, // 6  - Vermilion dark
+    0xF60, // 7  - Vermilion light
+    0x046, // 8  - Blue dark
+    0x08C, // 9  - Blue light
+    0x097, // 10 - Turquoise dark
+    0x5FD, // 11 - Turquoise light
+    0xCB0, // 12 - Yellow dark
+    0xFF5, // 13 - Yellow light
+    0xB58, // 14 - Magenta dark
+    0xF8C  // 15 - Magenta light
+};
+
 static const uint16_t palette[16] = {
     0x112, // 0  - HUD / Transparent
     0x223, // 1  - Checkerboard dark
@@ -39,6 +58,12 @@ static const uint16_t palette[16] = {
 
 uint8_t gameState = 0;
 uint8_t gameOverTimer = 60;
+uint16_t titleTimer = 0;
+int8_t titleX = 0;
+int8_t titleY = 0;
+int8_t menuSelection = 0;
+uint8_t optionSelection = 0;
+bool colorblindMode = false;
 Crystal* activeCrystals[70] = {nullptr};
 Crystal* crystalsToDestroy[70] = {nullptr};
 bool sweepProcessed = false;
@@ -50,6 +75,7 @@ bool crystalsDestroyed = false;
 void setup() {
   chgame.boot();
   Gfx.begin(GFX_DIV2, GFX_12BPP);
+  audio::begin(sounds, SOUND_COUNT, true);
   pal::init(palette); 
   chgame.setFrameRate(60);
   Gfx.clear(0);
@@ -70,15 +96,95 @@ void loop() {
 
     case 0: // Title screen
       Gfx.clear(2);
-      drawTitleScreenDiamond(0, 0);
-      text35x2(29, 57, "RESONANCE", 5);
-      text35(10, 120, "THIS IS A TEST TITLE SCREEN", 4);
+      // Draw crystals for background
+      for (int8_t i = -1; i < 6; i++) {
+          for (int8_t j = -1; j < 5; j++) {
+              drawTitleScreenDiamond(i*31+titleX, j*31+(titleY/3));
+          }
+      }
+
+      titleY++;
+      if (titleY >= 93) {
+          titleY = 0;
+      }
+
+      // Horizontal oscillation
+      titleTimer = (titleTimer + 1) % 360;
+      titleX = roundf(sinf(titleTimer * TWO_PI / 360.0f) * 15);
+      
+      // Logo
+      Gfx.drawSprite4(LOGO, 4, 20, 0);
+
+      // Change selection
+      if (chgame.justPressed(DOWN_BUTTON)) {
+        menuSelection++;
+        if (menuSelection > 3) {
+          menuSelection = 3;
+        }
+      }
+      else if (chgame.justPressed(UP_BUTTON)) {
+        menuSelection--;
+        if (menuSelection < 0) {
+          menuSelection = 0;
+        }
+      }
+
+      // Draw options
+      switch(menuSelection) {
+        case 0:
+          Gfx.drawSprite4(START2, 46, 50, 0);
+          Gfx.drawSprite4(OPTIONS, 39, 69, 0);
+          Gfx.drawSprite4(HELP, 49, 87, 0);
+          Gfx.drawSprite4(CREDITS, 39, 104, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 27, 50, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 87, 50, 0);
+          break;
+        case 1:
+          Gfx.drawSprite4(START, 46, 50, 0);
+          Gfx.drawSprite4(OPTIONS2, 39, 69, 0);
+          Gfx.drawSprite4(HELP, 49, 87, 0);
+          Gfx.drawSprite4(CREDITS, 39, 104, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 20, 69, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 94, 69, 0);
+          break;
+        case 2:
+          Gfx.drawSprite4(START, 46, 50, 0);
+          Gfx.drawSprite4(OPTIONS, 39, 69, 0);
+          Gfx.drawSprite4(HELP2, 49, 87, 0);
+          Gfx.drawSprite4(CREDITS, 39, 104, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 30, 87, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 83, 87, 0);
+          break;
+        case 3:
+          Gfx.drawSprite4(START, 46, 50, 0);
+          Gfx.drawSprite4(OPTIONS, 39, 69, 0);
+          Gfx.drawSprite4(HELP, 49, 87, 0);
+          Gfx.drawSprite4(CREDITS2, 39, 104, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 20, 104, 0);
+          Gfx.drawSprite4(TRIANGLESPR, 94, 104, 0);
+          break;
+      }
 
       if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
-        randomSeed(micros());
-        initGame();
-        gameState = 1;
+        switch(menuSelection) {
+          case 0: // START
+            randomSeed(micros());
+            initGame();
+            gameState = 1;
+            break;
+          case 1: // OPTIONS
+            gameState = 4;
+            break;
+          case 2: // HELP
+            gameState = 2;
+            break;
+          case 3: // CREDITS
+            gameState = 3;
+            break;
+        }
+        
       }
+
       break;
 
     case 1: // main game
@@ -112,8 +218,9 @@ void loop() {
       powerCrystals();
       destroyCrystals();
 
-      if (checkerboard.getBoard(3, 0) != nullptr) {
+      if (!gameOver && (checkerboard.getBoard(3, 0) != nullptr || checkerboard.getBoard(4, 0) != nullptr)) {
         gameOver = true;
+        audio::sfx(SFX_GAME_OVER);
       }
 
       if (gameOver) { // Make crystals fall in cool patterns
@@ -133,6 +240,56 @@ void loop() {
 
       // monitorCPU();
       
+      break;
+
+    case 2:
+      Gfx.clear(1);
+      displayHelp();
+      if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
+        gameState = 0;
+      }
+      break;
+
+    case 3:
+      Gfx.clear(1);
+      displayCredits();
+      if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
+        gameState = 0;
+      }
+      break;
+
+    case 4:
+      Gfx.clear(1);
+
+      if (chgame.justPressed(UP_BUTTON) ||
+          chgame.justPressed(DOWN_BUTTON)) {
+          optionSelection = (optionSelection + 1) % 2;
+      }
+
+      if (chgame.justPressed(LEFT_BUTTON) || chgame.justPressed(RIGHT_BUTTON)) {
+          switch (optionSelection) {
+              case 0: // Sound effects
+                  audio::setOn(!audio::on());
+                  break;
+
+              case 1: // Colorblind mode
+                  colorblindMode = !colorblindMode;
+
+                  if (colorblindMode) {
+                      pal::init(colorblindPalette);
+                  }
+                  else {
+                      pal::init(palette);
+                  }
+                  break;
+          }
+      }
+
+      if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
+          gameState = 0;
+      }
+
+      displayOptions();
       break;
 
     case 7: // game over
@@ -254,6 +411,8 @@ void destroyCrystals() {
 
     // Update combo multiplier
     if (crystalsDestroyed) {
+      audio::sfx(SFX_DESTROY, score.getCombo() - 1);
+
       if (score.getCombo() < 9) {
         score.setCombo(score.getCombo() + 1);
       }
@@ -299,7 +458,7 @@ void destroyCrystals() {
   }
 }
 
-void drawTitleScreenDiamond(uint8_t x, uint8_t y) {
+void drawTitleScreenDiamond(int16_t x, int16_t y) {
   for (int8_t i = 0; i < 31; i++) {
     int8_t gapLength = abs(15 - i);
     int8_t lineLength = 31 - (gapLength * 2);
@@ -326,4 +485,74 @@ void monitorCPU() {
 
   Gfx.fillRect(0, 0, 128, 7, 0);
   text35(0, 0, buffer, 5);
+}
+
+void displayHelp() {
+    text35x2(20, 4, "HOW TO PLAY", 13);
+
+    text35(4, 20, "GROUP 2 OR MORE CRYSTALS", 5);
+    text35(4, 27, "OF THE SAME COLOUR.", 5);
+
+    text35(4, 37, "THE BEAM POWERS MATCHING", 5);
+    text35(4, 44, "CRYSTALS. TOUCHING POWERED", 5);
+    text35(4, 51, "CRYSTALS BREAK AFTER A SWEEP.", 5);
+
+    text35(4, 61, "BREAK CRYSTALS ON CONSECUTIVE", 5);
+    text35(4, 68, "SWEEPS TO BUILD COMBOS!", 5);
+
+    text35x2(32, 78, "CONTROLS", 13);
+
+    text35(4, 92,  "LEFT/RIGHT : MOVE", 5);
+    text35(4, 99,  "DOWN       : SOFT DROP", 5);
+    text35(4, 106, "UP         : HARD DROP", 5);
+    text35(4, 113, "A/B        : SWAP", 5);
+
+    text35(38, 122, "A/B TO RETURN", 13);
+}
+
+void displayCredits() {
+    text35x2(36, 4, "CREDITS", 13);
+
+    text35(4, 28, "CODE, SOUND, AND ART", 5);
+    text35(4, 36, "BY SHELDON C", 5);
+
+    text35(4, 48, "HTTPS://SHELDONC.CA", 9);
+
+    text35(4, 68, "FONTS BY SOMEPX", 5);
+
+    text35(4, 80, "HTTPS://SOMEPX.ITCH.IO/", 9);
+
+    text35(38, 118, "A/B TO RETURN", 13);
+}
+
+void displayOptions() {
+    text35x2(36, 4, "OPTIONS", 13);
+
+    // Selection cursor
+    text35(4, 40 + optionSelection * 16, ">", 13);
+
+    // Sound effects
+    text35(14, 40, "SOUND EFFECTS",
+           optionSelection == 0 ? 13 : 5);
+
+    text35(104, 40, audio::on() ? "ON" : "OFF", 5);
+
+    // Colorblind mode
+    text35(14, 56, "COLORBLIND MODE",
+           optionSelection == 1 ? 13 : 5);
+
+    text35(104, 56, colorblindMode ? "ON" : "OFF", 5);
+
+    // Preview palette on actual pieces
+    Gfx.drawSprite4(RHOMBUSSPR, 25, 74, 0);
+    Gfx.drawSprite4(TRIANGLESPR, 41, 74, 0);
+    Gfx.drawSprite4(DIAMONDSPR, 57, 74, 0);
+    Gfx.drawSprite4(CIRCLESPR, 73, 74, 0);
+    Gfx.drawSprite4(SQUARESPR, 89, 74, 0);
+    
+
+    // Navigation
+    text35(34, 98, "UP/DOWN TO MOVE", 4);
+    text35(42, 108, "LEFT/RIGHT TO TOGGLE", 13);
+    text35(42, 118, "A/B TO RETURN", 13);
 }

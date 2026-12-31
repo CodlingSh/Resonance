@@ -61,6 +61,8 @@ class Cursor {
 
         if (swapping) {return;}
 
+        audio::sfx(SFX_SWAP);
+
         swapping = true;
         swapDelay = 14;
 
@@ -155,6 +157,8 @@ class Cursor {
           checkerboard.placeCrystal(crystal2, col+1, (rightColHeight - 15) / 14);
           dropCrystals();
           setCrystals();
+          // Play Sound
+          audio::sfx(SFX_DROP);
           // Restart cursor
           x = 43;
           y = 15;
