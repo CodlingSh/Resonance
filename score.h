@@ -112,6 +112,20 @@ class Score {
     Gfx.drawSprite4(MULTIPLIER, 118, 99, 0);
     Gfx.drawSprite4(getDigitSpr(combo), 118, 112, 0);
   }
+
+  void gameOverDraw() {
+    x = 36;
+    y = 83;
+    // Draw score
+    if (tenMillionsVis) {Gfx.drawSprite4(getDigitSpr(tenMillionsScore), x, y, 0);}
+    if (millionsVis) {Gfx.drawSprite4(getDigitSpr(millionsScore), x+7, y, 0);}
+    if (hundredThousandsVis) {Gfx.drawSprite4(getDigitSpr(hundredThousandsScore), x+14, y, 0);}
+    if (tenThousandsVis) {Gfx.drawSprite4(getDigitSpr(tenThousandsScore), x+21, y, 0);}
+    if (thousandsVis) {Gfx.drawSprite4(getDigitSpr(thousandsScore), x+28, y, 0);}
+    if (hundredsVis) {Gfx.drawSprite4(getDigitSpr(hundredsScore), x+35, y, 0);}
+    if (tensVis) {Gfx.drawSprite4(getDigitSpr(tensScore), x+42, y, 0);}
+    Gfx.drawSprite4(getDigitSpr(onesScore), x+49, y, 0);
+  }
 };
 
 #endif
