@@ -6,6 +6,7 @@
 
 extern Checkerboard checkerboard;
 extern Crystal crystals[70];
+extern uint8_t difficulty;
 
 class Cursor {
     private:
@@ -96,17 +97,17 @@ class Cursor {
           }
         }
 
-        if (chgame.justPressed(UP_BUTTON)) {
+        if (chgame.justPressed(UP_BUTTON) || chgame.justPressed(DOWN_BUTTON)) {
           fastDrop();
         }
-        else if (chgame.justPressed(DOWN_BUTTON)) {
-          hangTime = 0;
-          softDropActive = true;
-        }
+        // else if (chgame.justPressed(DOWN_BUTTON)) {
+        //   hangTime = 0;
+        //   softDropActive = true;
+        // }
 
-        if (chgame.repeat(DOWN_BUTTON, 1, 1) && softDropActive) {
-          y += 4;
-        }
+        // if (chgame.repeat(DOWN_BUTTON, 1, 1) && softDropActive) {
+        //   y += 4;
+        // }
 
         if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
           swapCrystals();
@@ -121,7 +122,7 @@ class Cursor {
 
         if (fallDelay <= 0 && hangTime <= 0) {
           y++;
-          fallDelay = 10;
+          fallDelay = 10 - difficulty;
         }
       }
 
