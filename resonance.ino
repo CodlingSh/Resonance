@@ -57,7 +57,7 @@ static const uint16_t palette[16] = {
 };
 
 uint8_t gameState = 0;
-uint8_t gameOverTimer = 60;
+int8_t gameOverTimer = 60;
 uint16_t titleTimer = 0;
 int8_t titleX = 0;
 int8_t titleY = 0;
@@ -65,7 +65,6 @@ int8_t menuSelection = 0;
 uint8_t optionSelection = 0;
 bool colorblindMode = false;
 Crystal* activeCrystals[70] = {nullptr};
-Crystal* crystalsToDestroy[70] = {nullptr};
 bool sweepProcessed = false;
 uint8_t activeCrystalCount = 0;
 uint8_t globalRadius = 3;
@@ -227,7 +226,9 @@ void loop() {
         for (uint8_t x = 0; x < 8; x++) {
           for (uint8_t y = 0; y < 8; y++) {
             Crystal* curCrys = checkerboard.getBoard(x, y);
-            curCrys->setPermaDrop(true);
+            if (curCrys != nullptr) {
+              curCrys->setPermaDrop(true);
+            }
           }
         }
 
@@ -293,9 +294,11 @@ void loop() {
       break;
 
     case 7: // game over
-      Gfx.clear(6);
-      text35x2(29, 57, "GAME OVER", 5);
-      text35(1, 120, "THIS IS A TEST GAME OVER SCREEN", 4);
+      Gfx.clear(1);
+      Gfx.drawSprite4(GAMEOVER, 35, 8, 0);
+      Gfx.drawSprite4(SCORE, 46, 69, 0);
+
+      score.gameOverDraw();
 
       if (chgame.justPressed(A_BUTTON) || chgame.justPressed(B_BUTTON)) {
         gameState = 0;
@@ -310,18 +313,20 @@ void initGame() {
   checkerboard.eraseBoard();
   gameOver = false;
   gameOverTimer = 60;
+  difficulty = 0;
 
   for (uint8_t i = 0; i < 70; i++) {
     crystals[i] = Crystal{};
   }
 
   cursor = Cursor{};
+  beam = Beam{};
   beam.shuffleColors();
   score = Score{};
-  score.setCombo(1);
   crystalsDestroyed = false;
   sweepProcessed = false;
   activeCrystalCount = 0;
+  globalRadius = 3;
 }
 
 void powerCrystals() {
@@ -331,7 +336,7 @@ void powerCrystals() {
   for (uint8_t i = 0; i < 8; i++) {
     Crystal* curCrys = checkerboard.getBoard(beam.getCol(), i);
         
-    if (!curCrys->isPowered()) {
+    if (curCrys != nullptr && !curCrys->isPowered()) {
       if (
         (beam.getCurColor() == 15 && curCrys->getShape() == SQUARE) ||
         (beam.getCurColor() == 13 && curCrys->getShape() == TRIANGLE) ||
@@ -361,12 +366,11 @@ void powerCrystals() {
 
 void destroyCrystals() {
   Crystal* curCrys = nullptr;
-  Crystal* newCrys = nullptr;
 
   for (uint8_t i = 0; i < activeCrystalCount; i++) {
     curCrys = activeCrystals[i];
     uint8_t curCrysX = (curCrys->getX() - 1) / 14;
-    uint8_t curCrysY = (curCrys->getY() - 15) / 14;
+    uint8_t curCrysY = (curCrys->getFinalHeight() - 15) / 14;
 
     if (
       checkerboard.isPoweredAt(curCrysX - 1, curCrysY) ||
@@ -393,7 +397,7 @@ void destroyCrystals() {
 
       if (curCrys->isToBeDestroyed()) {
         uint8_t x = (curCrys->getX() - 1) / 14;
-        uint8_t y = (curCrys->getY() - 15) / 14;
+        uint8_t y = (curCrys->getFinalHeight() - 15) / 14;
 
         checkerboard.eraseCrystal(x, y);
         curCrys->destroyCrystal();
@@ -488,71 +492,57 @@ void monitorCPU() {
 }
 
 void displayHelp() {
-    text35x2(20, 4, "HOW TO PLAY", 13);
-
-    text35(4, 20, "GROUP 2 OR MORE CRYSTALS", 5);
-    text35(4, 27, "OF THE SAME COLOUR.", 5);
-
-    text35(4, 37, "THE BEAM POWERS MATCHING", 5);
-    text35(4, 44, "CRYSTALS. TOUCHING POWERED", 5);
-    text35(4, 51, "CRYSTALS BREAK AFTER A SWEEP.", 5);
-
-    text35(4, 61, "BREAK CRYSTALS ON CONSECUTIVE", 5);
-    text35(4, 68, "SWEEPS TO BUILD COMBOS!", 5);
-
-    text35x2(32, 78, "CONTROLS", 13);
-
-    text35(4, 92,  "LEFT/RIGHT : MOVE", 5);
-    text35(4, 99,  "DOWN       : SOFT DROP", 5);
-    text35(4, 106, "UP         : HARD DROP", 5);
-    text35(4, 113, "A/B        : SWAP", 5);
-
-    text35(38, 122, "A/B TO RETURN", 13);
+  text35x2(20, 4, "HOW TO PLAY", 13);
+  text35(4, 20, "GROUP 2 OR MORE CRYSTALS", 5);
+  text35(4, 27, "OF THE SAME COLOUR.", 5);
+  text35(4, 37, "THE BEAM POWERS MATCHING", 5);
+  text35(4, 44, "CRYSTALS. TOUCHING POWERED", 5);
+  text35(4, 51, "CRYSTALS BREAK AFTER A SWEEP.", 5);
+  text35(4, 61, "BREAK CRYSTALS ON CONSECUTIVE", 5);
+  text35(4, 68, "SWEEPS TO BUILD COMBOS!", 5);
+  text35x2(32, 78, "CONTROLS", 13);
+  text35(4, 92,  "LEFT/RIGHT : MOVE", 5);
+  text35(4, 99,  "UP/DOWN    : HARD DROP", 5);
+  text35(4, 106, "A/B        : SWAP", 5);
+  text35(38, 122, "A/B TO RETURN", 13);
 }
 
 void displayCredits() {
-    text35x2(36, 4, "CREDITS", 13);
-
-    text35(4, 28, "CODE, SOUND, AND ART", 5);
-    text35(4, 36, "BY SHELDON C", 5);
-
-    text35(4, 48, "HTTPS://SHELDONC.CA", 9);
-
-    text35(4, 68, "FONTS BY SOMEPX", 5);
-
-    text35(4, 80, "HTTPS://SOMEPX.ITCH.IO/", 9);
-
-    text35(38, 118, "A/B TO RETURN", 13);
+  text35x2(36, 4, "CREDITS", 13);
+  text35(24, 28, "CODE, SOUND, AND ART", 5);
+  text35(40, 36, "BY SHELDON C", 5);
+  text35(26, 48, "HTTPS://SHELDONC.CA", 9);
+  text35(42, 68, "FONT: M6X11", 5);
+  text35(30, 76, "BY DANIEL LINSSEN", 5);
+  text35(14, 88, "HTTPS://MANAGORE.ITCH.IO/", 9);
+  text35(38, 118, "A/B TO RETURN", 13);
 }
 
 void displayOptions() {
-    text35x2(36, 4, "OPTIONS", 13);
+  text35x2(36, 4, "OPTIONS", 13);
 
-    // Selection cursor
-    text35(4, 40 + optionSelection * 16, ">", 13);
+  // Selection cursor
+  text35(4, 40 + optionSelection * 16, ">", 13);
 
-    // Sound effects
-    text35(14, 40, "SOUND EFFECTS",
-           optionSelection == 0 ? 13 : 5);
+  // Sound effects
+  text35(14, 40, "SOUND EFFECTS", optionSelection == 0 ? 13 : 5);
 
-    text35(104, 40, audio::on() ? "ON" : "OFF", 5);
+  text35(104, 40, audio::on() ? "ON" : "OFF", 5);
 
-    // Colorblind mode
-    text35(14, 56, "COLORBLIND MODE",
-           optionSelection == 1 ? 13 : 5);
+  // Colorblind mode
+  text35(14, 56, "COLORBLIND MODE", optionSelection == 1 ? 13 : 5);
 
-    text35(104, 56, colorblindMode ? "ON" : "OFF", 5);
+  text35(104, 56, colorblindMode ? "ON" : "OFF", 5);
 
-    // Preview palette on actual pieces
-    Gfx.drawSprite4(RHOMBUSSPR, 25, 74, 0);
-    Gfx.drawSprite4(TRIANGLESPR, 41, 74, 0);
-    Gfx.drawSprite4(DIAMONDSPR, 57, 74, 0);
-    Gfx.drawSprite4(CIRCLESPR, 73, 74, 0);
-    Gfx.drawSprite4(SQUARESPR, 89, 74, 0);
+  // Preview palette on actual pieces
+  Gfx.drawSprite4(RHOMBUSSPR, 25, 74, 0);
+  Gfx.drawSprite4(TRIANGLESPR, 41, 74, 0);
+  Gfx.drawSprite4(DIAMONDSPR, 57, 74, 0);
+  Gfx.drawSprite4(CIRCLESPR, 73, 74, 0);
+  Gfx.drawSprite4(SQUARESPR, 89, 74, 0);
     
-
-    // Navigation
-    text35(34, 98, "UP/DOWN TO MOVE", 4);
-    text35(42, 108, "LEFT/RIGHT TO TOGGLE", 13);
-    text35(42, 118, "A/B TO RETURN", 13);
+  // Navigation
+  text35(34, 98, "UP/DOWN TO MOVE", 4);
+  text35(24, 108, "LEFT/RIGHT TO TOGGLE", 13);
+  text35(38, 118, "A/B TO RETURN", 13);
 }
