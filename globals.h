@@ -8,6 +8,8 @@
 #include "crystal.h"
 #include "beam.h"
 
+uint8_t difficulty = 0;
+
 Checkerboard checkerboard;
 Cursor cursor;
 Crystal crystals[70];
